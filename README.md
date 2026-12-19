@@ -1,0 +1,79 @@
+# rdiospot
+
+**A simplex SvxLink hotspot for the [rdio board](https://github.com/loopmasta/rdio).** Your handheld talks on one fixed 2 m or 70 cm frequency to the board's SA818S module, and the ESP32 carries the audio over Wi-Fi to the talk groups of [FM-Funknetz](https://www.fm-funknetz.de) (SvxReflector protocol 2).
+
+```text
+handheld  <-- RF, simplex -->  rdio board (SA818S + ESP32)  <-- Wi-Fi -->  FM-Funknetz reflector
+```
+
+**Install:** [loopmasta.github.io/rdiospot](https://loopmasta.github.io/rdiospot/), from the browser over USB (Chrome or Edge on a computer).
+
+This repository holds the documentation and the firmware images. Version 0.2.0.
+
+## Features
+
+- Simplex hotspot: received RF goes to the selected talk group, audio from the talk group is transmitted to your handheld. Received RF has priority, the transmitter is dropped after 120 s on air and after 3 s without audio.
+- 2 m (134 to 174 MHz) or 70 cm (400 to 480 MHz), chosen once during the setup. Frequency, CTCSS, squelch, bandwidth 12.5 or 25 kHz.
+- Transmit power low (0.5 W, the default) or high (1 W).
+- Web page on the hotspot itself: talk group, radio settings, levels to and from the server, reflector login, station info, Wi-Fi. It shows the link state, who is talking, receive and transmit live.
+- Audio: Opus 8 kHz to the server; a limiter keeps the transmit audio inside the deviation.
+- The reflector key is stored encrypted and never sent back to a client; the same goes for the Wi-Fi password.
+- Optional station info (operator, locator, location, website) for the FM-Funknetz dashboard; the hotspot shows up there as type hotspot.
+- Found on the network as `rdiospot-<callsign>.local` (Bonjour service `_svxhotspot._tcp`).
+- Control interface for other programs: a WebSocket with JSON messages, see [docs/protocol.md](docs/protocol.md).
+
+## What you need
+
+- An rdio board with an SA818S module for the band you want (hardware in the [rdio repository](https://github.com/loopmasta/rdio/tree/main/hardware/radio)).
+- A 2.4 GHz Wi-Fi network with internet access.
+- An amateur radio licence, your callsign and its reflector key from FM-Funknetz.
+- A handheld on the same frequency.
+
+## Install
+
+Open [loopmasta.github.io/rdiospot](https://loopmasta.github.io/rdiospot/) in Chrome or Edge on a computer, connect the board over USB and press **Install rdiospot**.
+
+- Tick **Erase device** for the first install, or if the board ran other firmware before.
+- For an update leave it unticked: the settings are kept.
+
+## First setup
+
+1. Join the Wi-Fi network **rdiospot** (password `12345678`) and open `http://192.168.4.1`.
+2. Choose the band of your module: **2 m** or **70 cm**. It can only be chosen here, during the setup.
+3. Enter your Wi-Fi network and its password and press **Join**. The hotspot restarts and joins your network. If the join fails, it opens the `rdiospot` network again.
+4. Open `http://rdiospot.local` and enter your **callsign** and your **reflector key**. The hotspot logs in to FM-Funknetz and selects talk group 9990 (the parrot).
+5. Set the **frequency** of your handheld and pick a **talk group**.
+
+From then on the page is at `http://rdiospot-<callsign>.local` (lower case).
+
+Only one page or program is connected at a time: when a new one connects, the one before is closed (the page then says so and stops reconnecting).
+
+## Reset
+
+Hold the **BOOT** button for 5 s while rdiospot runs. The Wi-Fi network is forgotten and the setup network `rdiospot` comes back. Callsign, key, talk group, station info and band are kept. For a complete reset, install again with **Erase device** ticked.
+
+## Hardware
+
+rdiospot runs on the rdio board: an ESP32 DevKit with an SA818S module.
+
+| Function | ESP32 pin |
+|---|---|
+| UART to the module | GPIO17 TX, GPIO16 RX, 9600 baud |
+| PTT | GPIO21 (open drain, low = transmit) |
+| Squelch | GPIO22 (low = signal) |
+| Power H/L | GPIO19 (open drain, low = 0.5 W, released = 1 W) |
+| Receive audio | GPIO34 (ADC) |
+| Transmit audio | GPIO25 (DAC) |
+
+## Status
+
+Version 0.2.0 works on air on 2 m: receive and transmit tested through talk group 9990 (the FM-Funknetz parrot). The transmit and receive levels were set by ear and with the receive level log; the deviation has not been measured with an instrument yet. 70 cm has not been tested on air.
+
+## Documentation
+
+- [docs/protocol.md](docs/protocol.md): the control interface (WebSocket, JSON) and the over-the-air update.
+- [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md): the open-source software inside the firmware image.
+
+## License
+
+[MIT](LICENSE) for rdiospot. The firmware image contains third-party software under its own licenses, see [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md).
