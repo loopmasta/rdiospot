@@ -1,9 +1,9 @@
 # rdiospot
 
-**A simplex SvxLink hotspot for the [rdio board](https://github.com/loopmasta/rdio).** Your handheld talks on one fixed 2 m or 70 cm frequency to the board's SA818S module, and the ESP32 carries the audio over Wi-Fi to the talk groups of [FM-Funknetz](https://www.fm-funknetz.de) (SvxReflector protocol 2).
+**A simplex SvxLink hotspot for the [rdio board](https://github.com/loopmasta/rdio).** Your handheld talks on one fixed 2 m or 70 cm frequency to the board's SA818S / DRA818 module, and the ESP32 carries the audio over Wi-Fi to the talk groups of [FM-Funknetz](https://www.fm-funknetz.de) (SvxReflector protocol 2).
 
 ```text
-handheld  <-- RF, simplex -->  rdio board (SA818S + ESP32)  <-- Wi-Fi -->  FM-Funknetz reflector
+handheld  <-- RF, simplex -->  rdio board (SA818S / DRA818 + ESP32)  <-- Wi-Fi -->  FM-Funknetz reflector
 ```
 
 **Install:** [loopmasta.github.io/rdiospot](https://loopmasta.github.io/rdiospot/), from the browser over USB (Chrome or Edge on a computer).
@@ -24,7 +24,7 @@ This repository holds the documentation and the firmware images. Version 0.2.2.
 
 ## What you need
 
-- An rdio board with an SA818S module for the band you want (hardware in the [rdio repository](https://github.com/loopmasta/rdio/tree/main/hardware/radio)).
+- An rdio board with an SA818S / DRA818 module for the band you want (hardware in the [rdio repository](https://github.com/loopmasta/rdio/tree/main/hardware/radio)).
 - A 2.4 GHz Wi-Fi network with internet access.
 - An amateur radio licence, your callsign and its reflector key from FM-Funknetz.
 - A handheld on the same frequency.
@@ -54,7 +54,7 @@ Hold the **BOOT** button for 5 s while rdiospot runs. The Wi-Fi network is forgo
 
 ## Hardware
 
-rdiospot runs on the rdio board: an ESP32 DevKit with an SA818S module.
+rdiospot runs on the rdio board: an ESP32 DevKit with an SA818S / DRA818 module.
 
 | Function | ESP32 pin |
 |---|---|
