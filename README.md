@@ -1,5 +1,3 @@
-<img src="docs/icon.png" width="96" alt="rdiospot icon: a handheld radio">
-
 # rdiospot
 
 **A simplex SvxLink hotspot for the [rdio board](https://github.com/loopmasta/rdio).** Your handheld talks on one fixed 2 m or 70 cm frequency to the board's SA818S module, and the ESP32 carries the audio over Wi-Fi to the talk groups of [FM-Funknetz](https://www.fm-funknetz.de) (SvxReflector protocol 2).
