@@ -1,3 +1,5 @@
+<img src="docs/icon.png" width="96" alt="rdiospot icon: a handheld radio">
+
 # rdiospot
 
 **A simplex SvxLink hotspot for the [rdio board](https://github.com/loopmasta/rdio).** Your handheld talks on one fixed 2 m or 70 cm frequency to the board's SA818S module, and the ESP32 carries the audio over Wi-Fi to the talk groups of [FM-Funknetz](https://www.fm-funknetz.de) (SvxReflector protocol 2).
@@ -8,7 +10,7 @@ handheld  <-- RF, simplex -->  rdio board (SA818S + ESP32)  <-- Wi-Fi -->  FM-Fu
 
 **Install:** [loopmasta.github.io/rdiospot](https://loopmasta.github.io/rdiospot/), from the browser over USB (Chrome or Edge on a computer).
 
-This repository holds the documentation and the firmware images. Version 0.2.0.
+This repository holds the documentation and the firmware images. Version 0.2.1.
 
 ## Features
 
@@ -67,7 +69,7 @@ rdiospot runs on the rdio board: an ESP32 DevKit with an SA818S module.
 
 ## Status
 
-Version 0.2.0 works on air on 2 m: receive and transmit tested through talk group 9990 (the FM-Funknetz parrot). The transmit and receive levels were set by ear and with the receive level log; the deviation has not been measured with an instrument yet. 70 cm has not been tested on air.
+Version 0.2.1 works on air on 2 m: receive and transmit tested through talk group 9990 (the FM-Funknetz parrot). The transmit and receive levels were set by ear and with the receive level log; the deviation has not been measured with an instrument yet. 70 cm has not been tested on air.
 
 ## Documentation
 
