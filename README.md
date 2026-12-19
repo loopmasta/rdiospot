@@ -70,7 +70,7 @@ rdiospot runs on the rdio board: an ESP32 DevKit with an SA818S / DRA818 module.
 
 ## Status
 
-Works on air on 2 m (tested with 0.2.5; 0.2.6 changes the status box on the page, 0.2.7 adds the boom filter, which has not been tested on air yet): receive and transmit tested through talk group 9990 (the FM-Funknetz parrot), switching to monitored TGs tested on air. The transmit and receive levels were set by ear and with the receive level log; the deviation has not been measured with an instrument yet. 70 cm has not been tested on air.
+Works on air on 2 m (tested with 0.2.5; 0.2.6 changes the status box on the page; the boom filter of 0.2.7 tested on air): receive and transmit tested through talk group 9990 (the FM-Funknetz parrot), switching to monitored TGs tested on air. The transmit and receive levels were set by ear and with the receive level log; the deviation has not been measured with an instrument yet. 70 cm has not been tested on air.
 
 ## Documentation
 
