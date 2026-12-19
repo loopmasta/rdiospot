@@ -39,7 +39,7 @@ There is no login. Right after the handshake the hotspot sends `hello` and then 
 
 ### hello
 
-    {"t":"hello","proto":1,"fw":"0.2.7"}
+    {"t":"hello","proto":1,"fw":"0.2.8"}
 
 | Field | Meaning |
 |---|---|
@@ -79,10 +79,10 @@ One object holds everything a client displays. After `hello` the hotspot sends i
 | `radio.sq`, `bw_khz` | yes | squelch 0 to 8, bandwidth 12.5 or 25 |
 | `radio.power` | yes (`set`) | transmit power: `"low"` (0.5 W, the default) or `"high"` (1 W), the module's H/L pin. Applies at once, also while transmitting, stored. Does not retune. |
 | `radio.rx_gain_db` | yes (`set`) | level of the audio sent to the server, in dB relative to the reference level (0 dB), integer -12 to +12. This is what the FM-Funknetz parrot page measures. Applies at once, stored. |
-| `radio.tx_gain_db` | yes (`set`) | level of the audio sent to the handheld, same range. The deviation ceiling (the limiter) does not move, so a higher gain lifts quiet speech and compresses loud peaks, and cannot over-deviate. Allowed while transmitting, stored. |
+| `radio.tx_gain_db` | yes (`set`) | level of the audio sent to the user's FM radio (handheld, mobile or base station), same range. The deviation ceiling (the limiter) does not move, so a higher gain lifts quiet speech and compresses loud peaks, and cannot over-deviate. Allowed while transmitting, stored. |
 | `radio.boom_filter` | yes (`set`) | `true` lowers 400 Hz by 6 dB (peaking filter, Q 1) in the audio from the server before it is transmitted, for stations that send too much 300-600 Hz ("boomy"). Off by default. Applies from the next audio frame, also while transmitting, stored. Does not retune. |
-| `radio.rx.open` | no | the module's squelch line: a signal is received (the handheld is transmitting) |
-| `radio.tx.on` | no | the hotspot transmits towards the handheld |
+| `radio.rx.open` | no | the module's squelch line: a signal is received (the user's radio is transmitting) |
+| `radio.tx.on` | no | the hotspot transmits towards the user's radio |
 | `reflector.call` | yes (`config`) | the callsign the hotspot logs in with. The server (`reflector-network.de`, port 5308, FM-Funknetz) is fixed. |
 | `reflector.key_set` | no | a key is stored. The key itself is never sent. |
 | `net` | no | Wi-Fi: `mode` `ap` or `sta`, `ssid`, `password_set` (a password is saved for the joined network), `ip`, `host` (the Bonjour name: `rdiospot-<callsign>.local`, `rdiospot.local` while no callsign is set), `rssi_dbm` |
@@ -180,15 +180,15 @@ Events report things that happened, as opposed to state that is. They go to all 
 
 ## 7. Behaviour: simplex rules
 
-The module cannot receive while it transmits, and the handheld cannot either. The hotspot therefore works as an arbiter. These rules are part of the protocol because the state fields depend on them.
+The module cannot receive while it transmits, and the user's radio cannot either. The hotspot therefore works as an arbiter. These rules are part of the protocol because the state fields depend on them.
 
 - **RF to reflector.** While the squelch line is open (`radio.rx.open`) and the link is `online` with a TG selected, the hotspot sends Opus frames (20 ms, 8 kHz mono) as UDP audio. When the squelch closes (after a short tail time), it sends FlushSamples. If another station is already the talker on the TG, the server drops the audio silently. The hotspot sees this through TalkerStart of another callsign, does not claim to transmit, and reports it in `talker`.
 - **Reflector to RF.** When audio arrives for the selected TG and the squelch line is closed, the hotspot keys the module and plays the audio. It releases the transmitter on FlushSamples, TalkerStop, or after 3 s without audio (the server's own talker timeout).
-- **Collision.** If the squelch is open when reflector audio arrives, the received RF has priority: the incoming reflector audio is dropped, not buffered. If the handheld starts to transmit while the hotspot transmits, the hotspot finishes the current transmission first (the module cannot receive meanwhile).
+- **Collision.** If the squelch is open when reflector audio arrives, the received RF has priority: the incoming reflector audio is dropped, not buffered. If the user's radio starts to transmit while the hotspot transmits, the hotspot finishes the current transmission first (the module cannot receive meanwhile).
 - **Time limit.** The hotspot drops its transmitter after 120 s on air (`tx_stopped` `time_limit`).
 - **No audio, no carrier.** The transmitter is never keyed without audio data.
 - **Own talker.** A TalkerStart naming this hotspot's own callsign sets `talker.self` true.
-- **Monitored TGs.** The server sends audio only for the selected TG, so the hotspot switches itself. A TG is *quiet* when nobody talks on it, nothing is received or transmitted, and the last activity (talker, audio, squelch, transmitter) is at least 30 s ago; the home TG counts as quiet right after the login. With `link.monitor_jump` on, a TalkerStart on a monitored TG while the selected TG is quiet selects that TG at once (the start of that talk is lost: the server sends audio only from the switch on). The hotspot stays there while there is activity, so keying the handheld answers on that TG, and goes back to `link.tg` after 30 s of quiet; activity on the home TG does not end it early. Whichever monitored TG starts first wins, there is no priority. Setting `link.tg` selects it at once, also over a monitored TG. Turning switching off does not cut a monitored TG short: it still goes back after the quiet time.
+- **Monitored TGs.** The server sends audio only for the selected TG, so the hotspot switches itself. A TG is *quiet* when nobody talks on it, nothing is received or transmitted, and the last activity (talker, audio, squelch, transmitter) is at least 30 s ago; the home TG counts as quiet right after the login. With `link.monitor_jump` on, a TalkerStart on a monitored TG while the selected TG is quiet selects that TG at once (the start of that talk is lost: the server sends audio only from the switch on). The hotspot stays there while there is activity, so keying the user's radio answers on that TG, and goes back to `link.tg` after 30 s of quiet; activity on the home TG does not end it early. Whichever monitored TG starts first wins, there is no priority. Setting `link.tg` selects it at once, also over a monitored TG. Turning switching off does not cut a monitored TG short: it still goes back after the quiet time.
 
 The exact tail times and jitter buffer size are tuned on the bench.
 

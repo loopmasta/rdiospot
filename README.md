@@ -1,21 +1,21 @@
 # rdiospot
 
-**A simplex SvxLink hotspot for the [rdio board](https://github.com/loopmasta/rdio).** Your handheld talks on one fixed 2 m or 70 cm frequency to the board's SA818S / DRA818 module, and the ESP32 carries the audio over Wi-Fi to the talk groups of [FM-Funknetz](https://www.fm-funknetz.de) (SvxReflector protocol 2).
+**A simplex SvxLink hotspot for the [rdio board](https://github.com/loopmasta/rdio).** Your FM radio (handheld, mobile or base station) talks on one fixed 2 m or 70 cm frequency to the board's SA818S / DRA818 module, and the ESP32 carries the audio over Wi-Fi to the talk groups of [FM-Funknetz](https://www.fm-funknetz.de) (SvxReflector protocol 2).
 
 ```text
-handheld  <-- RF, simplex -->  rdio board (SA818S / DRA818 + ESP32)  <-- Wi-Fi -->  FM-Funknetz reflector
+FM radio  <-- RF, simplex -->  rdio board (SA818S / DRA818 + ESP32)  <-- Wi-Fi -->  FM-Funknetz reflector
 ```
 
 **Install:** [loopmasta.github.io/rdiospot](https://loopmasta.github.io/rdiospot/), from the browser over USB (Chrome or Edge on a computer).
 
-This repository holds the documentation and the firmware images. Version 0.2.7.
+This repository holds the documentation and the firmware images. Version 0.2.8.
 
 ## Features
 
-- Simplex hotspot: received RF goes to the selected talk group, audio from the talk group is transmitted to your handheld. Received RF has priority, the transmitter is dropped after 120 s on air and after 3 s without audio.
+- Simplex hotspot: received RF goes to the selected talk group, audio from the talk group is transmitted to your radio. Received RF has priority, the transmitter is dropped after 120 s on air and after 3 s without audio.
 - 2 m (134 to 174 MHz) or 70 cm (400 to 480 MHz), chosen once during the setup. Frequency, CTCSS, squelch, bandwidth 12.5 or 25 kHz.
 - Transmit power low (0.5 W, the default) or high (1 W).
-- Monitored talk groups: up to 8. With **Switch to an active monitored TG** ticked, the hotspot switches to a monitored TG when somebody starts to talk there and your TG has been quiet for 30 s, stays while the conversation goes on (keying your handheld answers on that TG), and goes back to your TG after 30 s of quiet.
+- Monitored talk groups: up to 8. With **Switch to an active monitored TG** ticked, the hotspot switches to a monitored TG when somebody starts to talk there and your TG has been quiet for 30 s, stays while the conversation goes on (keying your radio answers on that TG), and goes back to your TG after 30 s of quiet.
 - Web page on the hotspot itself: talk group, radio settings, levels to and from the server, reflector login, station info, Wi-Fi. It shows the link state, who is talking, receive and transmit live.
 - Audio: Opus 8 kHz to the server; a limiter keeps the transmit audio inside the deviation.
 - **Boom filter** (off by default): lowers 400 Hz by 6 dB in the audio from the talk group, for stations that sound boomy.
@@ -30,7 +30,7 @@ This repository holds the documentation and the firmware images. Version 0.2.7.
 - An rdio board with an SA818S / DRA818 module for the band you want (hardware in the [rdio repository](https://github.com/loopmasta/rdio/tree/main/hardware/radio)).
 - A 2.4 GHz Wi-Fi network with internet access.
 - An amateur radio licence, your callsign and its reflector key from FM-Funknetz.
-- A handheld on the same frequency.
+- An FM radio on the same frequency: handheld, mobile or base station.
 
 ## Install
 
@@ -45,7 +45,7 @@ Open [loopmasta.github.io/rdiospot](https://loopmasta.github.io/rdiospot/) in Ch
 2. Choose the band of your module: **2 m** or **70 cm**. It can only be chosen here, during the setup.
 3. Enter your Wi-Fi network and its password and press **Join**. The hotspot restarts and joins your network. If the join fails, it opens the `rdiospot` network again.
 4. Open `http://rdiospot.local` and enter your **callsign** and your **reflector key**. The hotspot logs in to FM-Funknetz and selects talk group 9990 (the parrot).
-5. Set the **frequency** of your handheld and pick a **talk group**. Add **monitored TGs** if you like.
+5. Set the **frequency** of your radio and pick a **talk group**. Add **monitored TGs** if you like.
 
 From then on the page is at `http://rdiospot-<callsign>.local` (lower case). If your computer cannot open `.local` names (some Linux systems), use the IP address shown at the top of the page.
 
@@ -70,7 +70,7 @@ rdiospot runs on the rdio board: an ESP32 DevKit with an SA818S / DRA818 module.
 
 ## Status
 
-Works on air on 2 m (tested with 0.2.5; 0.2.6 changes the status box on the page; the boom filter of 0.2.7 tested on air): receive and transmit tested through talk group 9990 (the FM-Funknetz parrot), switching to monitored TGs tested on air. The transmit and receive levels were set by ear and with the receive level log; the deviation has not been measured with an instrument yet. 70 cm has not been tested on air.
+Works on air on 2 m (tested with 0.2.5; 0.2.6 changes the status box on the page; the boom filter of 0.2.7 tested on air; 0.2.8 only changes wording on the page): receive and transmit tested through talk group 9990 (the FM-Funknetz parrot), switching to monitored TGs tested on air. The transmit and receive levels were set by ear and with the receive level log; the deviation has not been measured with an instrument yet. 70 cm has not been tested on air.
 
 ## Documentation
 
