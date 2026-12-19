@@ -69,7 +69,7 @@ One object holds everything a client displays. After `hello` the hotspot sends i
 | `link.retry_in_s` | no | seconds until the next login attempt while `state` is `retry` |
 | `link.error` | no | last error code or `null` |
 | `talker` | no | who talks now on the selected TG, from TalkerStart and TalkerStop. `null` when nobody. `self` is true if it is this hotspot. The reflector never says who talks at login, so this can be empty while audio is already running. |
-| `radio.band` | yes (`config band`, only during the setup) | the band of the SA818S module: `"vhf"` (2 m, 134 to 174 MHz, the default) or `"uhf"` (70 cm, 400 to 480 MHz). The module cannot report it. |
+| `radio.band` | yes (`config band`, only during the setup) | the band of the SA818S / DRA818 module: `"vhf"` (2 m, 134 to 174 MHz, the default) or `"uhf"` (70 cm, 400 to 480 MHz). The module cannot report it. |
 | `radio.freq_hz` | yes (`set`) | the one simplex frequency, used for receiving and transmitting, inside the band. Default 145300000 (145.300 MHz) on VHF, 433400000 (433.400 MHz) on UHF |
 | `radio.ctcss_rx`, `ctcss_tx` | yes | 0 = off, 1 to 38 = 67.0 to 250.3 Hz (DRA818 table) |
 | `radio.tune_pending` | no | a retune is waiting for the end of a transmission |
@@ -138,7 +138,7 @@ Settings that are stored. The server settings apply without a restart (the hotsp
 | `station.website` | optional link, `http://` or `https://` with a host, up to 100 characters, no spaces. Sent as `Website`. |
 | `join.ssid`, `join.password` | SSID 1 to 32 characters. Password 8 to 63 characters, empty = open network, except for the network that is saved already: an empty password keeps its saved password. |
 | `forget_network` | forget the saved network and go back to access point mode |
-| `band` | `"vhf"` or `"uhf"`, the band of the SA818S module. Accepted **only during the setup**: access point mode and no saved network; otherwise `band_locked`. It can be changed until a network is saved; `forget_network` or the BOOT button bring the setup back, the band stays. If the frequency is outside the new band it moves to the band's default (145.300 or 433.400 MHz, CTCSS off) and the module is retuned; if the module does not take it, `tune_failed` and nothing is stored. Stored at once, no restart. |
+| `band` | `"vhf"` or `"uhf"`, the band of the SA818S / DRA818 module. Accepted **only during the setup**: access point mode and no saved network; otherwise `band_locked`. It can be changed until a network is saved; `forget_network` or the BOOT button bring the setup back, the band stays. If the frequency is outside the new band it moves to the band's default (145.300 or 433.400 MHz, CTCSS off) and the module is retuned; if the module does not take it, `tune_failed` and nothing is stored. Stored at once, no restart. |
 
 The four `station` fields are all optional and any subset may be sent: an empty string removes the field from the NodeInfo. They are public (FM-Funknetz republishes the NodeInfo on its open MQTT feed), take effect with a new login (the hotspot logs out and in again) and are kept on a BOOT reset. The key names are those the FM-Funknetz dashboard uses. The hotspot always sends `nodeClass:"hotspot"` and `Type:"3"` (dashboard type: hotspot).
 
