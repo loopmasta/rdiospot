@@ -39,7 +39,7 @@ There is no login. Right after the handshake the hotspot sends `hello` and then 
 
 ### hello
 
-    {"t":"hello","proto":1,"fw":"0.2.6"}
+    {"t":"hello","proto":1,"fw":"0.2.7"}
 
 | Field | Meaning |
 |---|---|
@@ -55,7 +55,7 @@ One object holds everything a client displays. After `hello` the hotspot sends i
     {"t":"state",
      "link":{"state":"online","tg":26599,"active_tg":26599,"monitor":[91,262],"monitor_jump":true,"retry_in_s":0,"error":null},
      "talker":{"tg":26599,"call":"DL1ABC","self":false},
-     "radio":{"band":"vhf","freq_hz":145300000,"ctcss_rx":0,"ctcss_tx":0,"sq":1,"bw_khz":25,"power":"low","rx_gain_db":0,"tx_gain_db":0,
+     "radio":{"band":"vhf","freq_hz":145300000,"ctcss_rx":0,"ctcss_tx":0,"sq":1,"bw_khz":25,"power":"low","rx_gain_db":0,"tx_gain_db":0,"boom_filter":false,
               "tune_pending":false,
               "rx":{"open":false},"tx":{"on":false}},
      "reflector":{"call":"DB0XYZ","key_set":true},
@@ -80,6 +80,7 @@ One object holds everything a client displays. After `hello` the hotspot sends i
 | `radio.power` | yes (`set`) | transmit power: `"low"` (0.5 W, the default) or `"high"` (1 W), the module's H/L pin. Applies at once, also while transmitting, stored. Does not retune. |
 | `radio.rx_gain_db` | yes (`set`) | level of the audio sent to the server, in dB relative to the reference level (0 dB), integer -12 to +12. This is what the FM-Funknetz parrot page measures. Applies at once, stored. |
 | `radio.tx_gain_db` | yes (`set`) | level of the audio sent to the handheld, same range. The deviation ceiling (the limiter) does not move, so a higher gain lifts quiet speech and compresses loud peaks, and cannot over-deviate. Allowed while transmitting, stored. |
+| `radio.boom_filter` | yes (`set`) | `true` lowers 400 Hz by 6 dB (peaking filter, Q 1) in the audio from the server before it is transmitted, for stations that send too much 300-600 Hz ("boomy"). Off by default. Applies from the next audio frame, also while transmitting, stored. Does not retune. |
 | `radio.rx.open` | no | the module's squelch line: a signal is received (the handheld is transmitting) |
 | `radio.tx.on` | no | the hotspot transmits towards the handheld |
 | `reflector.call` | yes (`config`) | the callsign the hotspot logs in with. The server (`reflector-network.de`, port 5308, FM-Funknetz) is fixed. |
@@ -118,7 +119,7 @@ Changes writable state without a restart. Any subset of fields, applied together
     {"t":"set","id":4,"radio":{"power":"high"}}
 
 - A change of `link.tg` sends SelectTG to the server and is stored (flash write is debounced). `ack` follows when it is sent. If the hotspot is not online, the TG is stored and used at the next login.
-- A change of `radio` frequency, CTCSS, squelch or bandwidth retunes the module. While the hotspot is transmitting it cannot be done at once: the change is stored, `ack` follows at once, `radio.tune_pending` is `true`, and the retune happens as soon as the transmission is over and nothing is received. If the module then refuses it, the previous tuning comes back and the event `{"t":"event","e":"tune_failed"}` is sent. Gains apply at once, also while transmitting. A change of `rx_gain_db`, `tx_gain_db` or `power` does not retune. `ack` follows once the module has taken the tuning and read it back. If the module refuses it, the previous tuning stays in use and nothing is stored.
+- A change of `radio` frequency, CTCSS, squelch or bandwidth retunes the module. While the hotspot is transmitting it cannot be done at once: the change is stored, `ack` follows at once, `radio.tune_pending` is `true`, and the retune happens as soon as the transmission is over and nothing is received. If the module then refuses it, the previous tuning comes back and the event `{"t":"event","e":"tune_failed"}` is sent. Gains apply at once, also while transmitting. A change of `rx_gain_db`, `tx_gain_db`, `boom_filter` or `power` does not retune. `ack` follows once the module has taken the tuning and read it back. If the module refuses it, the previous tuning stays in use and nothing is stored.
 - The module's three audio filters (pre/de-emphasis, low-pass, high-pass) are always on: the voice setting. There is no setting for them.
 - Errors: `bad_value`, `out_of_band` (frequency outside the band: 134 to 174 MHz on VHF, 400 to 480 MHz on UHF), `tune_rejected`, `tune_failed`, `busy_tx` (only for `config` that restarts the hotspot while it transmits).
 
