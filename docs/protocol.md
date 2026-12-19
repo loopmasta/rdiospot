@@ -39,7 +39,7 @@ There is no login. Right after the handshake the hotspot sends `hello` and then 
 
 ### hello
 
-    {"t":"hello","proto":1,"fw":"0.2.2"}
+    {"t":"hello","proto":1,"fw":"0.2.5"}
 
 | Field | Meaning |
 |---|---|
@@ -53,7 +53,7 @@ Everything else a client needs is in the state.
 One object holds everything a client displays. After `hello` the hotspot sends it in full. Later it sends only the changed fields (JSON merge patch: objects are merged, other values replaced).
 
     {"t":"state",
-     "link":{"state":"online","tg":26599,"retry_in_s":0,"error":null},
+     "link":{"state":"online","tg":26599,"active_tg":26599,"monitor":[91,262],"monitor_jump":true,"retry_in_s":0,"error":null},
      "talker":{"tg":26599,"call":"DL1ABC","self":false},
      "radio":{"band":"vhf","freq_hz":145300000,"ctcss_rx":0,"ctcss_tx":0,"sq":1,"bw_khz":25,"power":"low","rx_gain_db":0,"tx_gain_db":0,
               "tune_pending":false,
@@ -65,7 +65,10 @@ One object holds everything a client displays. After `hello` the hotspot sends i
 | Path | Writable | Meaning |
 |---|---|---|
 | `link.state` | no | connection to the reflector, see below |
-| `link.tg` | yes (`set`) | selected talkgroup. 0 = none (the hotspot is online but silent). Applied at once with SelectTG and stored. The default is 9990 (the parrot). |
+| `link.tg` | yes (`set`) | the home talkgroup: selected whenever no monitored TG is active. 0 = none (the hotspot is online but silent). Applied at once with SelectTG and stored. The default is 9990 (the parrot). |
+| `link.active_tg` | no | the TG selected at the server now: `link.tg`, or a monitored TG the hotspot switched to (section 7). 0 while not online. Received RF goes to this TG. |
+| `link.monitor` | yes (`set`) | monitored TGs: up to 8, each 1 to 99999999, stored sorted and without duplicates. Sent to the server (MsgTgMonitor) after every login and on every change; the server then reports talkers on them. An empty list ends the monitoring. Stored. |
+| `link.monitor_jump` | yes (`set`) | `true`: switch to a monitored TG when somebody starts to talk there and the selected TG is quiet (section 7). `false` (the default): stay on `link.tg`. Stored. |
 | `link.retry_in_s` | no | seconds until the next login attempt while `state` is `retry` |
 | `link.error` | no | last error code or `null` |
 | `talker` | no | who talks now on the selected TG, from TalkerStart and TalkerStop. `null` when nobody. `self` is true if it is this hotspot. The reflector never says who talks at login, so this can be empty while audio is already running. |
@@ -109,6 +112,7 @@ The reflector login follows the SvxReflector protocol 2. Retry rules the hotspot
 Changes writable state without a restart. Any subset of fields, applied together.
 
     {"t":"set","id":1,"link":{"tg":26599}}
+    {"t":"set","id":5,"link":{"monitor":[262,91],"monitor_jump":true}}
     {"t":"set","id":2,"radio":{"freq_hz":145300000,"ctcss_rx":0,"ctcss_tx":0,"sq":4,"bw_khz":25}}
     {"t":"set","id":3,"radio":{"rx_gain_db":2,"tx_gain_db":-1}}
     {"t":"set","id":4,"radio":{"power":"high"}}
@@ -150,6 +154,10 @@ The join of a new network is tried first: if it fails, the hotspot goes back to 
 
 `{"t":"ping","id":9}` is answered with `ack`.
 
+### identify
+
+`{"t":"identify","id":10}` lights the board's blue LED (GPIO2 of the ESP32 DevKit) for 500 ms and is answered with `ack`, so a board can be found among several. A new request starts the time again.
+
 ## 5. Device name
 
 - The device name is `rdiospot`, fixed: the access point's SSID and the Bonjour instance name of `_svxhotspot._tcp`. Two units in access point mode at the same place share the SSID: set them up one at a time.
@@ -179,6 +187,7 @@ The module cannot receive while it transmits, and the handheld cannot either. Th
 - **Time limit.** The hotspot drops its transmitter after 120 s on air (`tx_stopped` `time_limit`).
 - **No audio, no carrier.** The transmitter is never keyed without audio data.
 - **Own talker.** A TalkerStart naming this hotspot's own callsign sets `talker.self` true.
+- **Monitored TGs.** The server sends audio only for the selected TG, so the hotspot switches itself. A TG is *quiet* when nobody talks on it, nothing is received or transmitted, and the last activity (talker, audio, squelch, transmitter) is at least 30 s ago; the home TG counts as quiet right after the login. With `link.monitor_jump` on, a TalkerStart on a monitored TG while the selected TG is quiet selects that TG at once (the start of that talk is lost: the server sends audio only from the switch on). The hotspot stays there while there is activity, so keying the handheld answers on that TG, and goes back to `link.tg` after 30 s of quiet; activity on the home TG does not end it early. Whichever monitored TG starts first wins, there is no priority. Setting `link.tg` selects it at once, also over a monitored TG. Turning switching off does not cut a monitored TG short: it still goes back after the quiet time.
 
 The exact tail times and jitter buffer size are tuned on the bench.
 

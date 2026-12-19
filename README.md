@@ -8,18 +8,20 @@ handheld  <-- RF, simplex -->  rdio board (SA818S / DRA818 + ESP32)  <-- Wi-Fi -
 
 **Install:** [loopmasta.github.io/rdiospot](https://loopmasta.github.io/rdiospot/), from the browser over USB (Chrome or Edge on a computer).
 
-This repository holds the documentation and the firmware images. Version 0.2.2.
+This repository holds the documentation and the firmware images. Version 0.2.5.
 
 ## Features
 
 - Simplex hotspot: received RF goes to the selected talk group, audio from the talk group is transmitted to your handheld. Received RF has priority, the transmitter is dropped after 120 s on air and after 3 s without audio.
 - 2 m (134 to 174 MHz) or 70 cm (400 to 480 MHz), chosen once during the setup. Frequency, CTCSS, squelch, bandwidth 12.5 or 25 kHz.
 - Transmit power low (0.5 W, the default) or high (1 W).
+- Monitored talk groups: up to 8. With **Switch to an active monitored TG** ticked, the hotspot switches to a monitored TG when somebody starts to talk there and your TG has been quiet for 30 s, stays while the conversation goes on (keying your handheld answers on that TG), and goes back to your TG after 30 s of quiet.
 - Web page on the hotspot itself: talk group, radio settings, levels to and from the server, reflector login, station info, Wi-Fi. It shows the link state, who is talking, receive and transmit live.
 - Audio: Opus 8 kHz to the server; a limiter keeps the transmit audio inside the deviation.
 - The reflector key is stored encrypted and never sent back to a client; the same goes for the Wi-Fi password.
 - Optional station info (operator, locator, location, website) for the FM-Funknetz dashboard; the hotspot shows up there as type hotspot.
-- Found on the network as `rdiospot-<callsign>.local` (Bonjour service `_svxhotspot._tcp`).
+- Found on the network as `rdiospot-<callsign>.local` (Bonjour service `_svxhotspot._tcp`). The page also shows the hotspot's IP address, for computers that cannot resolve `.local` names.
+- **Identify** button: the blue LED of the ESP32 board lights for half a second, to find one board among several.
 - Control interface for other programs: a WebSocket with JSON messages, see [docs/protocol.md](docs/protocol.md).
 
 ## What you need
@@ -42,9 +44,9 @@ Open [loopmasta.github.io/rdiospot](https://loopmasta.github.io/rdiospot/) in Ch
 2. Choose the band of your module: **2 m** or **70 cm**. It can only be chosen here, during the setup.
 3. Enter your Wi-Fi network and its password and press **Join**. The hotspot restarts and joins your network. If the join fails, it opens the `rdiospot` network again.
 4. Open `http://rdiospot.local` and enter your **callsign** and your **reflector key**. The hotspot logs in to FM-Funknetz and selects talk group 9990 (the parrot).
-5. Set the **frequency** of your handheld and pick a **talk group**.
+5. Set the **frequency** of your handheld and pick a **talk group**. Add **monitored TGs** if you like.
 
-From then on the page is at `http://rdiospot-<callsign>.local` (lower case).
+From then on the page is at `http://rdiospot-<callsign>.local` (lower case). If your computer cannot open `.local` names (some Linux systems), use the IP address shown at the top of the page.
 
 Only one page or program is connected at a time: when a new one connects, the one before is closed (the page then says so and stops reconnecting).
 
@@ -67,7 +69,7 @@ rdiospot runs on the rdio board: an ESP32 DevKit with an SA818S / DRA818 module.
 
 ## Status
 
-Version 0.2.2 works on air on 2 m: receive and transmit tested through talk group 9990 (the FM-Funknetz parrot). The transmit and receive levels were set by ear and with the receive level log; the deviation has not been measured with an instrument yet. 70 cm has not been tested on air.
+Version 0.2.5 works on air on 2 m: receive and transmit tested through talk group 9990 (the FM-Funknetz parrot), switching to monitored TGs tested on air. The transmit and receive levels were set by ear and with the receive level log; the deviation has not been measured with an instrument yet. 70 cm has not been tested on air.
 
 ## Documentation
 
