@@ -39,7 +39,7 @@ There is no login. Right after the handshake the hotspot sends `hello` and then 
 
 ### hello
 
-    {"t":"hello","proto":1,"fw":"0.2.8"}
+    {"t":"hello","proto":1,"fw":"0.2.11"}
 
 | Field | Meaning |
 |---|---|
@@ -119,9 +119,9 @@ Changes writable state without a restart. Any subset of fields, applied together
     {"t":"set","id":4,"radio":{"power":"high"}}
 
 - A change of `link.tg` sends SelectTG to the server and is stored (flash write is debounced). `ack` follows when it is sent. If the hotspot is not online, the TG is stored and used at the next login.
-- A change of `radio` frequency, CTCSS, squelch or bandwidth retunes the module. While the hotspot is transmitting it cannot be done at once: the change is stored, `ack` follows at once, `radio.tune_pending` is `true`, and the retune happens as soon as the transmission is over and nothing is received. If the module then refuses it, the previous tuning comes back and the event `{"t":"event","e":"tune_failed"}` is sent. Gains apply at once, also while transmitting. A change of `rx_gain_db`, `tx_gain_db`, `boom_filter` or `power` does not retune. `ack` follows once the module has taken the tuning and read it back. If the module refuses it, the previous tuning stays in use and nothing is stored.
+- A change of `radio` frequency, CTCSS, squelch or bandwidth retunes the module. While the hotspot is transmitting, the change is stored, `ack` follows at once, `radio.tune_pending` is `true`, and the transmission ends at once (`tx_stopped` `retune`): the module is retuned and the rest of the talk, if the server still sends it, is transmitted on the new tuning. While the hotspot receives RF, the retune waits until nothing is received. If the module then refuses it, the previous tuning comes back and the event `{"t":"event","e":"tune_failed"}` is sent. Gains apply at once, also while transmitting. A change of `rx_gain_db`, `tx_gain_db`, `boom_filter` or `power` does not retune. `ack` follows once the module has taken the tuning and read it back. If the module refuses it, the previous tuning stays in use and nothing is stored.
 - The module's three audio filters (pre/de-emphasis, low-pass, high-pass) are always on: the voice setting. There is no setting for them.
-- Errors: `bad_value`, `out_of_band` (frequency outside the band: 134 to 174 MHz on VHF, 400 to 480 MHz on UHF), `tune_rejected`, `tune_failed`, `busy_tx` (only for `config` that restarts the hotspot while it transmits).
+- Errors: `bad_value`, `out_of_band` (frequency outside the band: 134 to 174 MHz on VHF, 400 to 480 MHz on UHF), `tune_rejected`, `tune_failed`.
 
 ### config
 
@@ -147,7 +147,7 @@ Settings that are stored. The server settings apply without a restart (the hotsp
 
 The four `station` fields are all optional and any subset may be sent: an empty string removes the field from the NodeInfo. They are public (FM-Funknetz republishes the NodeInfo on its open MQTT feed), take effect with a new login (the hotspot logs out and in again) and are kept on a BOOT reset. The key names are those the FM-Funknetz dashboard uses. The hotspot always sends `nodeClass:"hotspot"` and `Type:"3"` (dashboard type: hotspot).
 
-Errors: `station_invalid`, `password_invalid` (the Wi-Fi password of `join`), `ssid_invalid`, `call_invalid`, `key_invalid`, `band_locked`, `tune_failed` (band), `bad_value` (band), `busy_tx`. A `config` with settings that need a restart together with `reflector` is rejected (`bad_request`), so one message does one kind of change.
+Errors: `station_invalid`, `password_invalid` (the Wi-Fi password of `join`), `ssid_invalid`, `call_invalid`, `key_invalid`, `band_locked`, `tune_failed` (band), `bad_value` (band). A `config` that restarts the hotspot (join, forget network) is also taken while it transmits: the transmission ends first (`tx_stopped` `restart`). A `config` with settings that need a restart together with `reflector` is rejected (`bad_request`), so one message does one kind of change.
 
 The join of a new network is tried first: if it fails, the hotspot goes back to access point mode and reports it in the `join` event.
 
@@ -175,7 +175,7 @@ Events report things that happened, as opposed to state that is. They go to all 
 | `{"t":"event","e":"restarting"}` | the hotspot restarts now |
 | `{"t":"event","e":"replaced"}` | another client connected and took over; this connection is closed next. Do not reconnect by yourself. |
 | `{"t":"event","e":"join","result":"ok","ssid":"HomeNet","ip":"192.168.1.40"}` | once after connect, to that client: result of the last boot's join. `result`: `ok`, `fail`, `away` (also with `reason`), `trial` |
-| `{"t":"event","e":"tx_stopped","reason":"time_limit"}` | the hotspot dropped its transmitter. `reason`: `time_limit`, `no_audio`, `module_error`, `flush`, `update` (a firmware update holds the link) |
+| `{"t":"event","e":"tx_stopped","reason":"time_limit"}` | the hotspot dropped its transmitter. `reason`: `time_limit`, `no_audio`, `module_error`, `flush`, `update` (a firmware update holds the link), `retune` (a new tuning from a client, see section 4), `restart` (a `config` that restarts the hotspot) |
 | `{"t":"event","e":"link_error","code":"access_denied","msg":"Access denied"}` | the server refused or closed the session. The code is also in `link.error`. |
 
 ## 7. Behaviour: simplex rules
@@ -199,7 +199,7 @@ HTTP on port 80, independent of the protocol version:
 1. `GET /update/nonce` returns a fresh nonce (32 hex characters, single use, valid for 30 s).
 2. `POST /update` with the image (`rdiospot.bin`) as the body and two headers: `X-Sha256` = SHA-256 of the image, `X-Auth` = HMAC-SHA256 with the access point password as the key over the nonce (16 bytes) followed by the SHA-256 (32 bytes), both hex.
 
-Answers: 200 and a restart, 403 (wrong authentication), 409 (an update is running, or the hotspot is transmitting: try again in the next pause), 429 (wait a second after a failure), 400 (bad size). The new image runs in the second slot and is confirmed after it has connected, otherwise the previous version comes back (rollback).
+Answers: 200 and a restart, 403 (wrong authentication), 409 (an update is running). A running transmission does not refuse an update: it ends (`tx_stopped` `update`) and the flash is written once the transmitter is off, 429 (wait a second after a failure), 400 (bad size). The new image runs in the second slot and is confirmed after it has connected, otherwise the previous version comes back (rollback).
 
 ## 9. Safety rules
 
@@ -221,7 +221,6 @@ Answers: 200 and a restart, 403 (wrong authentication), 409 (an update is runnin
 |---|---|
 | `bad_request` | malformed message, wrong types, or a combination that is not allowed |
 | `bad_value` | a value is out of range |
-| `busy_tx` | the hotspot is transmitting and the request restarts it (Wi-Fi, forget network) or changes the band |
 | `out_of_band` | frequency outside the module's band |
 | `band_locked` | `config band` outside the setup (the hotspot has joined a network, or one is saved) |
 | `tune_rejected`, `tune_failed` | the module did not take the tuning |

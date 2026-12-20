@@ -1,6 +1,6 @@
 {
   "name": "rdiospot",
-  "version": "0.2.8",
+  "version": "0.2.11",
   "new_install_prompt_erase": true,
   "builds": [
     {
