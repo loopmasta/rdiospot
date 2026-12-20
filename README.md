@@ -8,7 +8,7 @@ FM radio  <-- RF, simplex -->  rdio board (SA818S / DRA818 + ESP32)  <-- Wi-Fi -
 
 **Install:** [loopmasta.github.io/rdiospot](https://loopmasta.github.io/rdiospot/), from the browser over USB (Chrome or Edge on a computer).
 
-This repository holds the documentation and the firmware images. Version 0.2.11.
+This repository holds the documentation and the firmware images. Version 0.2.12.
 
 ## Features
 
@@ -71,7 +71,7 @@ rdiospot runs on the rdio board: an ESP32 DevKit with an SA818S / DRA818 module.
 
 ## Status
 
-Works on air on 2 m (tested with 0.2.5; 0.2.6 changes the status box on the page; the boom filter of 0.2.7 tested on air; 0.2.8 only changes wording on the page; 0.2.9 and 0.2.10 change the page; 0.2.11 ends a transmission for a new tuning, a Wi-Fi change or an update, not yet tested during a transmission on air): receive and transmit tested through talk group 9990 (the FM-Funknetz parrot), switching to monitored TGs tested on air. The transmit and receive levels were set by ear and with the receive level log; the deviation has not been measured with an instrument yet. 70 cm has not been tested on air.
+Works on air on 2 m (tested with 0.2.5; 0.2.6 changes the status box on the page; the boom filter of 0.2.7 tested on air; 0.2.8 only changes wording on the page; 0.2.9 and 0.2.10 change the page; 0.2.11 ends a transmission for a new tuning, a Wi-Fi change or an update, not yet tested during a transmission on air; 0.2.12 only moves the connection dot on the page): receive and transmit tested through talk group 9990 (the FM-Funknetz parrot), switching to monitored TGs tested on air. The transmit and receive levels were set by ear and with the receive level log; the deviation has not been measured with an instrument yet. 70 cm has not been tested on air.
 
 ## Documentation
 
