@@ -39,7 +39,7 @@ There is no login. Right after the handshake the hotspot sends `hello` and then 
 
 ### hello
 
-    {"t":"hello","proto":1,"fw":"0.2.13"}
+    {"t":"hello","proto":1,"fw":"0.2.14"}
 
 | Field | Meaning |
 |---|---|
