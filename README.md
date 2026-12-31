@@ -67,8 +67,8 @@ rdiospot runs on the rdio board: an ESP32 DevKit with an SA818S / DRA818 module.
     <td align="center">Bottom: radio module, SMA jack</td>
   </tr>
   <tr>
-    <td align="center"><img src="images/rdio-board-top.png" width="420" alt="Photo of the assembled rdio board from the top: ESP32 DevKit plugged on, right-angle SMA jack"></td>
-    <td align="center"><img src="images/rdio-board-bottom.png" width="420" alt="Photo of the assembled rdio board from the bottom: radio module and SMA jack"></td>
+    <td align="center"><img src="docs/images/rdio-board-top.png" width="420" alt="Photo of the assembled rdio board from the top: ESP32 DevKit plugged on, right-angle SMA jack"></td>
+    <td align="center"><img src="docs/images/rdio-board-bottom.png" width="420" alt="Photo of the assembled rdio board from the bottom: radio module and SMA jack"></td>
   </tr>
 </table>
 
