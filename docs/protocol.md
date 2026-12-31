@@ -39,7 +39,7 @@ There is no login. Right after the handshake the hotspot sends `hello` and then 
 
 ### hello
 
-    {"t":"hello","proto":1,"fw":"0.2.17"}
+    {"t":"hello","proto":1,"fw":"0.2.18"}
 
 | Field | Meaning |
 |---|---|
@@ -184,7 +184,7 @@ Events report things that happened, as opposed to state that is. They go to all 
 The module cannot receive while it transmits, and the user's radio cannot either. The hotspot therefore works as an arbiter. These rules are part of the protocol because the state fields depend on them.
 
 - **RF to reflector.** While the squelch line is open (`radio.rx.open`) and the link is `online` with a TG selected, the hotspot sends Opus frames (20 ms, 8 kHz mono) as UDP audio. When the squelch closes (after a short tail time), it sends FlushSamples. If another station is already the talker on the TG, the server drops the audio silently. The hotspot sees this through TalkerStart of another callsign, does not claim to transmit, and reports it in `talker`.
-- **Reflector to RF.** When audio arrives for the selected TG and the squelch line is closed, the hotspot keys the module and plays the audio. It releases the transmitter on FlushSamples, TalkerStop, or after 3 s without audio (the server's own talker timeout).
+- **Reflector to RF.** When audio arrives for the selected TG and the squelch line is closed, the hotspot keys the module and plays the audio. It releases the transmitter on FlushSamples (after the last audio frame), on TalkerStop when no FlushSamples and no audio follow for 0.3 s, or after 3 s without audio (the server's own talker timeout).
 - **Collision.** If the squelch is open when reflector audio arrives, the received RF has priority: the incoming reflector audio is dropped, not buffered. If the user's radio starts to transmit while the hotspot transmits, the hotspot finishes the current transmission first (the module cannot receive meanwhile).
 - **Time limit.** The hotspot drops its transmitter when one talk has been on air for `radio.tx_limit_s` (`tx_stopped` `time_limit`). The rest of that talk is dropped: the hotspot transmits again after the end of the talk (FlushSamples, TalkerStop or 3 s without audio) or when another TG is selected.
 - **No audio, no carrier.** The transmitter is never keyed without audio data.
