@@ -39,7 +39,7 @@ There is no login. Right after the handshake the hotspot sends `hello` and then 
 
 ### hello
 
-    {"t":"hello","proto":1,"fw":"0.2.16"}
+    {"t":"hello","proto":1,"fw":"0.2.17"}
 
 | Field | Meaning |
 |---|---|
@@ -55,7 +55,7 @@ One object holds everything a client displays. After `hello` the hotspot sends i
     {"t":"state",
      "link":{"state":"online","tg":26599,"active_tg":26599,"monitor":[91,262],"monitor_jump":true,"retry_in_s":0,"error":null},
      "talker":{"tg":26599,"call":"DL1ABC","self":false},
-     "radio":{"band":"vhf","freq_hz":145300000,"ctcss_rx":0,"ctcss_tx":0,"sq":1,"bw_khz":25,"power":"low","rx_gain_db":0,"tx_gain_db":0,"boom_filter":false,
+     "radio":{"band":"vhf","freq_hz":145300000,"ctcss_rx":0,"ctcss_tx":0,"sq":1,"bw_khz":25,"power":"low","rx_gain_db":0,"tx_gain_db":0,"boom_filter":false,"tx_limit_s":300,
               "tune_pending":false,
               "rx":{"open":false},"tx":{"on":false}},
      "reflector":{"call":"DB0XYZ","key_set":true},
@@ -75,12 +75,13 @@ One object holds everything a client displays. After `hello` the hotspot sends i
 | `radio.band` | yes (`config band`, only during the setup) | the band of the SA818S / DRA818 module: `"vhf"` (2 m, 134 to 174 MHz, the default) or `"uhf"` (70 cm, 400 to 480 MHz). The module cannot report it. |
 | `radio.freq_hz` | yes (`set`) | the one simplex frequency, used for receiving and transmitting, inside the band. Default 145300000 (145.300 MHz) on VHF, 433400000 (433.400 MHz) on UHF |
 | `radio.ctcss_rx`, `ctcss_tx` | yes | 0 = off, 1 to 38 = 67.0 to 250.3 Hz (DRA818 table) |
-| `radio.tune_pending` | no | a retune is waiting for the end of a transmission |
+| `radio.tune_pending` | no | a retune is waiting for the end of a transmission or of received RF |
 | `radio.sq`, `bw_khz` | yes | squelch 0 to 8, bandwidth 12.5 or 25 |
 | `radio.power` | yes (`set`) | transmit power: `"low"` (0.5 W, the default) or `"high"` (1 W), the module's H/L pin. Applies at once, also while transmitting, stored. Does not retune. |
 | `radio.rx_gain_db` | yes (`set`) | level of the audio sent to the server, in dB relative to the reference level (0 dB), integer -12 to +12. This is what the FM-Funknetz parrot page measures. Applies at once, stored. |
 | `radio.tx_gain_db` | yes (`set`) | level of the audio sent to the user's FM radio (handheld, mobile or base station), same range. The deviation ceiling (the limiter) does not move, so a higher gain lifts quiet speech and compresses loud peaks, and cannot over-deviate. Allowed while transmitting, stored. |
 | `radio.boom_filter` | yes (`set`) | `true` lowers 400 Hz by 6 dB (peaking filter, Q 1) in the audio from the server before it is transmitted, for stations that send too much 300-600 Hz ("boomy"). Off by default. Applies from the next audio frame, also while transmitting, stored. Does not retune. |
+| `radio.tx_limit_s` | yes (`set`) | the longest transmission of one talk in seconds, 60 to 1800, default 300. The rest of a longer talk is not transmitted (section 7). Applies at once, also to a running transmission, stored. Does not retune. |
 | `radio.rx.open` | no | the module's squelch line: a signal is received (the user's radio is transmitting) |
 | `radio.tx.on` | no | the hotspot transmits towards the user's radio |
 | `reflector.call` | yes (`config`) | the callsign the hotspot logs in with. The server (`reflector-network.de`, port 5308, FM-Funknetz) is fixed. |
@@ -119,7 +120,7 @@ Changes writable state without a restart. Any subset of fields, applied together
     {"t":"set","id":4,"radio":{"power":"high"}}
 
 - A change of `link.tg` sends SelectTG to the server and is stored (flash write is debounced). `ack` follows when it is sent. If the hotspot is not online, the TG is stored and used at the next login.
-- A change of `radio` frequency, CTCSS, squelch or bandwidth retunes the module. While the hotspot is transmitting, the change is stored, `ack` follows at once, `radio.tune_pending` is `true`, and the transmission ends at once (`tx_stopped` `retune`): the module is retuned and the rest of the talk, if the server still sends it, is transmitted on the new tuning. While the hotspot receives RF, the retune waits until nothing is received. If the module then refuses it, the previous tuning comes back and the event `{"t":"event","e":"tune_failed"}` is sent. Gains apply at once, also while transmitting. A change of `rx_gain_db`, `tx_gain_db`, `boom_filter` or `power` does not retune. `ack` follows once the module has taken the tuning and read it back. If the module refuses it, the previous tuning stays in use and nothing is stored.
+- A change of `radio` frequency, CTCSS, squelch or bandwidth retunes the module. While the hotspot is transmitting, the change is stored, `ack` follows at once, `radio.tune_pending` is `true`, and the transmission ends at once (`tx_stopped` `retune`): the module is retuned and the rest of the talk, if the server still sends it, is transmitted on the new tuning. While the hotspot receives RF, `ack` also follows at once and the retune waits until nothing is received, but not longer than 30 s, and not at all while the squelch is 0 (always open). If the module then refuses it, the previous tuning comes back and the event `{"t":"event","e":"tune_failed"}` is sent. Gains apply at once, also while transmitting. A change of `rx_gain_db`, `tx_gain_db`, `boom_filter`, `tx_limit_s` or `power` does not retune. When nothing is transmitted or received, `ack` follows once the module has taken the tuning and read it back. If the module refuses it, the last accepted tuning is set again and stays stored.
 - The module's three audio filters (pre/de-emphasis, low-pass, high-pass) are always on: the voice setting. There is no setting for them.
 - Errors: `bad_value`, `out_of_band` (frequency outside the band: 134 to 174 MHz on VHF, 400 to 480 MHz on UHF), `tune_rejected`, `tune_failed`.
 
@@ -185,7 +186,7 @@ The module cannot receive while it transmits, and the user's radio cannot either
 - **RF to reflector.** While the squelch line is open (`radio.rx.open`) and the link is `online` with a TG selected, the hotspot sends Opus frames (20 ms, 8 kHz mono) as UDP audio. When the squelch closes (after a short tail time), it sends FlushSamples. If another station is already the talker on the TG, the server drops the audio silently. The hotspot sees this through TalkerStart of another callsign, does not claim to transmit, and reports it in `talker`.
 - **Reflector to RF.** When audio arrives for the selected TG and the squelch line is closed, the hotspot keys the module and plays the audio. It releases the transmitter on FlushSamples, TalkerStop, or after 3 s without audio (the server's own talker timeout).
 - **Collision.** If the squelch is open when reflector audio arrives, the received RF has priority: the incoming reflector audio is dropped, not buffered. If the user's radio starts to transmit while the hotspot transmits, the hotspot finishes the current transmission first (the module cannot receive meanwhile).
-- **Time limit.** The hotspot drops its transmitter after 120 s on air (`tx_stopped` `time_limit`).
+- **Time limit.** The hotspot drops its transmitter when one talk has been on air for `radio.tx_limit_s` (`tx_stopped` `time_limit`). The rest of that talk is dropped: the hotspot transmits again after the end of the talk (FlushSamples, TalkerStop or 3 s without audio) or when another TG is selected.
 - **No audio, no carrier.** The transmitter is never keyed without audio data.
 - **Own talker.** A TalkerStart naming this hotspot's own callsign sets `talker.self` true.
 - **Monitored TGs.** The server sends audio only for the selected TG, so the hotspot switches itself. A TG is *quiet* when nobody talks on it, nothing is received or transmitted, and the last activity (talker, audio, squelch, transmitter) is at least 30 s ago; the home TG counts as quiet right after the login. With `link.monitor_jump` on, a TalkerStart on a monitored TG while the selected TG is quiet selects that TG at once (the start of that talk is lost: the server sends audio only from the switch on). The hotspot stays there while there is activity, so keying the user's radio answers on that TG, and goes back to `link.tg` after 30 s of quiet; activity on the home TG does not end it early. Whichever monitored TG starts first wins, there is no priority. Setting `link.tg` selects it at once, also over a monitored TG. Turning switching off does not cut a monitored TG short: it still goes back after the quiet time.
@@ -199,12 +200,12 @@ HTTP on port 80, independent of the protocol version:
 1. `GET /update/nonce` returns a fresh nonce (32 hex characters, single use, valid for 30 s).
 2. `POST /update` with the image (`rdiospot.bin`) as the body and two headers: `X-Sha256` = SHA-256 of the image, `X-Auth` = HMAC-SHA256 with the access point password as the key over the nonce (16 bytes) followed by the SHA-256 (32 bytes), both hex.
 
-Answers: 200 and a restart, 403 (wrong authentication), 409 (an update is running). A running transmission does not refuse an update: it ends (`tx_stopped` `update`) and the flash is written once the transmitter is off, 429 (wait a second after a failure), 400 (bad size). The new image runs in the second slot and is confirmed after it has connected, otherwise the previous version comes back (rollback).
+Answers: 200 and a restart, 403 (wrong authentication), 409 (an update is running). A running transmission does not refuse an update: it ends (`tx_stopped` `update`) and the flash is written once the transmitter is off, 429 (wait a second after a failure), 400 (bad size). The new image runs in the second slot and is confirmed after 15 s when it has joined the saved network; if it has not within 60 s, the previous version comes back (rollback). Without a saved network, or when the update came in through the access point, the access point is enough.
 
 ## 9. Safety rules
 
 - The hotspot only transmits audio that came from the reflector for the selected TG.
-- The transmitter is dropped after 120 s, after 3 s without audio, and on any module error.
+- The transmitter is dropped after `radio.tx_limit_s` (at most 30 minutes), after 3 s without audio, and on any module error.
 - `freq_hz` outside the module's range is refused (`out_of_band`).
 - A tuning the module rejects leaves the previous one in place, and the hotspot does not transmit until a tuning was accepted.
 - Holding BOOT for 5 s forgets the saved network and brings the setup back. The reflector settings (callsign, key, TG), the station info and the band are kept.
