@@ -11,6 +11,8 @@ WebSocket, JSON text messages, one `state` object, stable error codes. It is a s
 | WebSocket | `ws://<host>/ws` on port 80 (the same server as the page and the update), text frames only, UTF-8 JSON, at most 1024 bytes per message |
 | Subprotocol | `svxhotspot.v1` (the client asks for it with `Sec-WebSocket-Protocol`, the hotspot echoes it) |
 | Other subprotocols | the connection is closed right after the handshake, so a wrong client fails at once |
+| Browser pages (`Origin`) | a page of another website is refused in the same way: the `Origin` must be `http://` with the hotspot's IP address or its host name (alone or with `.local`, `.fritz.box`, `.lan`, `.home.arpa`). A client without an `Origin` (app, script) is accepted. |
+| Nesting | a message nested deeper than 8 levels is refused (`bad_request`); the commands need up to 3 |
 | Bonjour | service `_svxhotspot._tcp` on port 80, instance name `rdiospot`, host name `rdiospot-<callsign>.local` (lower case; `rdiospot.local` while no callsign is set), TXT record `proto=1`, `fw`, `name` |
 | Web page | `GET /` on port 80 serves the page, gzip-compressed only (`Content-Encoding: gzip`; a client without `gzip` in `Accept-Encoding` gets 406). `GET /icon.png` is its tab and home screen icon (cached for a week). The page is one client of this WebSocket and has no special rights. |
 | Limits | **one WebSocket client** and 3 open sockets (the client, a page load, an update). **The newest client takes over:** the one before it gets `{"t":"event","e":"replaced"}` and is closed (a client should not reconnect by itself after that, or two clients take the place from each other in turn). The reflector link and the relay keep running while a client is connected. A new connection is closed before the handshake when the free heap is under 20 KB at that moment (during a relay, for example); the client tries again. Only a firmware update holds the link down (`link.state` `paused`, a running transmission stops with `tx_stopped` `update`); the hotspot restarts after it, and after a failed update the link comes back (not within 16 s of the drop: the server still holds the old session). |
@@ -39,7 +41,7 @@ There is no login. Right after the handshake the hotspot sends `hello` and then 
 
 ### hello
 
-    {"t":"hello","proto":1,"fw":"0.2.19"}
+    {"t":"hello","proto":1,"fw":"0.2.20"}
 
 | Field | Meaning |
 |---|---|
