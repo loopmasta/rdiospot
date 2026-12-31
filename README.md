@@ -8,7 +8,7 @@ FM radio  <-- RF, simplex -->  rdio board (SA818S / DRA818 + ESP32)  <-- Wi-Fi -
 
 **Install:** [loopmasta.github.io/rdiospot](https://loopmasta.github.io/rdiospot/), from the browser over USB (Chrome or Edge on a computer).
 
-This repository holds the documentation and the firmware images. Version 0.2.15.
+This repository holds the documentation and the firmware images. Version 0.2.16.
 
 ## Features
 
@@ -18,7 +18,7 @@ This repository holds the documentation and the firmware images. Version 0.2.15.
 - Monitored talk groups: up to 8, shown as chips on the page: tap one to make it your TG, × removes it. With **Switch to an active monitored TG** ticked, the hotspot switches to a monitored TG when somebody starts to talk there and your TG has been quiet for 30 s, stays while the conversation goes on (keying your radio answers on that TG), and goes back to your TG after 30 s of quiet.
 - Web page on the hotspot itself: talk group, radio settings, levels to and from the server, reflector login, station info, Wi-Fi. It shows the link state, who is talking, receive and transmit live, in colour. The talk group in the status links to its page on the FM-Funknetz dashboard. Radio settings, including the transmit power, apply together with **Set radio**.
 - Nothing waits for a transmission: a new tuning, a Wi-Fi change or a firmware update ends a running transmission instead of waiting for the end of a long talk. After a new tuning the rest of the talk goes out on the new frequency.
-- The first word is not lost: the radio module lets audio through only 0.3 to 1.3 s after it starts to transmit. rdiospot switches the transmitter on, waits for that, and then plays the talk 15 % faster (same pitch, speech pauses at double speed) until it has caught up, so you hear the end on time and can answer. Only very short talks end up to about a second late.
+- Short start-up wait: the radio module lets audio through only 0.3 to 1.3 s after it starts to transmit. rdiospot waits for a short part of that (0.1 to 0.3 s), so if someone speaks immediately after keying, the first word can be cut off. It then plays the talk 15 % faster (same pitch, speech pauses at double speed) until it has caught up, so you hear the end on time and can answer.
 - Audio: Opus 8 kHz to the server; a limiter keeps the transmit audio inside the deviation.
 - **Boom filter** (off by default): lowers 400 Hz by 6 dB in the audio from the talk group, for stations that sound boomy.
 - The reflector key is stored encrypted and never sent back to a client; the same goes for the Wi-Fi password.
@@ -84,7 +84,7 @@ rdiospot runs on the rdio board: an ESP32 DevKit with an SA818S / DRA818 module.
 
 ## Status
 
-Works on air on 2 m (tested with 0.2.5; 0.2.6 changes the status box on the page; the boom filter of 0.2.7 tested on air; 0.2.8 only changes wording on the page; 0.2.9 and 0.2.10 change the page; 0.2.11 ends a transmission for a new tuning, a Wi-Fi change or an update (the new tuning tested during a transmission on air); 0.2.12 only moves the connection dot on the page; 0.2.13 only adds links on the page; the complete first word of 0.2.14 tested on air with a second board and on FM-Funknetz; the transmit LED of 0.2.15 tested on air): receive and transmit tested through talk group 9990 (the FM-Funknetz parrot), switching to monitored TGs tested on air. The transmit and receive levels were set by ear and with the receive level log; the deviation has not been measured with an instrument yet. 70 cm has not been tested on air.
+Works on air on 2 m (tested with 0.2.5; 0.2.6 changes the status box on the page; the boom filter of 0.2.7 tested on air; 0.2.8 only changes wording on the page; 0.2.9 and 0.2.10 change the page; 0.2.11 ends a transmission for a new tuning, a Wi-Fi change or an update (the new tuning tested during a transmission on air); 0.2.12 only moves the connection dot on the page; 0.2.13 only adds links on the page; the complete first word of 0.2.14 tested on air with a second board and on FM-Funknetz; the transmit LED of 0.2.15 tested on air; 0.2.16 shortens the wait at the start of a talk, chosen by ear on several busy talk groups): receive and transmit tested through talk group 9990 (the FM-Funknetz parrot), switching to monitored TGs tested on air. The transmit and receive levels were set by ear and with the receive level log; the deviation has not been measured with an instrument yet. 70 cm has not been tested on air.
 
 ## Documentation
 
