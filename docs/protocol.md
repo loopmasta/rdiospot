@@ -39,7 +39,7 @@ There is no login. Right after the handshake the hotspot sends `hello` and then 
 
 ### hello
 
-    {"t":"hello","proto":1,"fw":"0.2.14"}
+    {"t":"hello","proto":1,"fw":"0.2.15"}
 
 | Field | Meaning |
 |---|---|
@@ -157,7 +157,7 @@ The join of a new network is tried first: if it fails, the hotspot goes back to 
 
 ### identify
 
-`{"t":"identify","id":10}` lights the board's blue LED (GPIO2 of the ESP32 DevKit) for 500 ms and is answered with `ack`, so a board can be found among several. A new request starts the time again.
+`{"t":"identify","id":10}` lights the board's blue LED (GPIO2 of the ESP32 DevKit) for 500 ms and is answered with `ack`, so a board can be found among several. A new request starts the time again. The LED is also on while the hotspot transmits; identify then turns it off for the 500 ms.
 
 ## 5. Device name
 
