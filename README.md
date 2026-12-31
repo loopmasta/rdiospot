@@ -8,7 +8,7 @@ FM radio  <-- RF, simplex -->  rdio board (SA818S / DRA818 + ESP32)  <-- Wi-Fi -
 
 **Install:** [loopmasta.github.io/rdiospot](https://loopmasta.github.io/rdiospot/), from the browser over USB (Chrome or Edge on a computer).
 
-This repository holds the documentation and the firmware images. Version 0.2.18.
+This repository holds the documentation and the firmware images. Version 0.2.19.
 
 ## Features
 
@@ -84,7 +84,7 @@ rdiospot runs on the rdio board: an ESP32 DevKit with an SA818S / DRA818 module.
 
 ## Status
 
-Works on air on 2 m (tested with 0.2.5; 0.2.6 changes the status box on the page; the boom filter of 0.2.7 tested on air; 0.2.8 only changes wording on the page; 0.2.9 and 0.2.10 change the page; 0.2.11 ends a transmission for a new tuning, a Wi-Fi change or an update (the new tuning tested during a transmission on air); 0.2.12 only moves the connection dot on the page; 0.2.13 only adds links on the page; the complete first word of 0.2.14 tested on air with a second board and on FM-Funknetz; the transmit LED of 0.2.15 tested on air; 0.2.16 shortens the wait at the start of a talk, chosen by ear on several busy talk groups; 0.2.17 makes the transmit time limit a setting and fixes the findings of a code review: the time limit and a new tuning during a transmission tested on air, going back to the old version after a failed update not tested; 0.2.18 keeps the end of a talk in one piece after a short network stall: the fix tested on a computer, normal talks checked on air): receive and transmit tested through talk group 9990 (the FM-Funknetz parrot), switching to monitored TGs tested on air. The transmit and receive levels were set by ear and with the receive level log; the deviation has not been measured with an instrument yet. 70 cm has not been tested on air.
+Works on air on 2 m (tested with 0.2.5; 0.2.6 changes the status box on the page; the boom filter of 0.2.7 tested on air; 0.2.8 only changes wording on the page; 0.2.9 and 0.2.10 change the page; 0.2.11 ends a transmission for a new tuning, a Wi-Fi change or an update (the new tuning tested during a transmission on air); 0.2.12 only moves the connection dot on the page; 0.2.13 only adds links on the page; the complete first word of 0.2.14 tested on air with a second board and on FM-Funknetz; the transmit LED of 0.2.15 tested on air; 0.2.16 shortens the wait at the start of a talk, chosen by ear on several busy talk groups; 0.2.17 makes the transmit time limit a setting and fixes the findings of a code review: the time limit and a new tuning during a transmission tested on air, going back to the old version after a failed update not tested; 0.2.18 keeps the end of a talk in one piece after a short network stall: the fix tested on a computer, normal talks checked on air; 0.2.19 drops a browser that has stalled, for example a phone out of Wi-Fi range, instead of waiting for it: tested on the hotspot, receiving during a stall not tested): receive and transmit tested through talk group 9990 (the FM-Funknetz parrot), switching to monitored TGs tested on air. The transmit and receive levels were set by ear and with the receive level log; the deviation has not been measured with an instrument yet. 70 cm has not been tested on air.
 
 ## Documentation
 
