@@ -118,11 +118,10 @@ body:has(#full:not([hidden])) #net{grid-column:auto;display:block}
 </section>
 
 <section class="card"><h2>Equalizer</h2>
-<label class="chk"><input id="eqon" type="checkbox">Fit the downlink to the speaker of your radio</label>
+<label for="eqp">Speaker profile of your radio</label><select id="eqp"></select>
 <svg id="eqc" viewBox="0 0 300 100" role="img" aria-label="Curve of the equalizer"></svg>
 <div id="eqb"></div>
-<div class="row"><button class="sec" id="eqic">IC-705 speaker</button><button class="sec" id="eqflat">Flat</button></div>
-<p class="hint">Changes apply at once, also while somebody talks. IC-705 speaker: measured with the radio's internal speaker.</p>
+<p class="hint">Fits the downlink to the internal speaker of the radio, as measured. A moved slider makes it a custom profile. Changes apply at once, also while somebody talks.</p>
 </section>
 
 </div>
@@ -171,7 +170,7 @@ window.WebSocket = class {
       reflector: {call: 'DB0XYZ', key_set: true}, station: {sysop: 'Max', locator: 'JO62RM', location: 'Berlin', website: ''},
       net: {mode: 'sta', ssid: 'HomeNetwork', password_set: true, ip: '192.168.1.40'}
     };
-    setTimeout(() => { this.onopen(); this.out({t: 'hello', proto: 1, fw: '0.2.27'}); this.push(); this.talk(0); }, 50);
+    setTimeout(() => { this.onopen(); this.out({t: 'hello', proto: 1, fw: '0.2.28'}); this.push(); this.talk(0); }, 50);
   }
   out(m) { this.onmessage({data: JSON.stringify(m)}); }
   push() { this.out({t: 'state', ...this.s}); }
@@ -325,27 +324,31 @@ $('band').onchange = () => cmd({t: 'config', band: $('band').value}, ['band']);
 // The equalizer: three peaking filters. A slider applies while it is dragged, at most five times a second; updates from the hotspot do not move the
 // sliders until 1.5 s after the last change here (eqHold). Ranges: protocol.md, radio.eq
 const EQ_F = [['hz', 'Frequency', 200, 3500, 10, v => v + ' Hz'], ['db', 'Gain', -12, 6, .5, fmtDb], ['q', 'Q (width)', .3, 4, .1, v => v.toFixed(1)]];
-const IC705 = [{hz: 420, db: -9, q: 1.2}, {hz: 3000, db: 3, q: 1.5}, {hz: 1500, db: 0, q: 1}];
+// Measured with tests/speaker_response.py (README, "Equalizer"). Always three bands
+const PROFILES = {
+  'IC-705': [{hz: 420, db: -9, q: 1.2}, {hz: 3000, db: 3, q: 1.5}, {hz: 1500, db: 0, q: 1}],
+  'AT-D168UV': [{hz: 750, db: -4, q: 1.5}, {hz: 1500, db: 3, q: 2.5}, {hz: 3000, db: 5, q: 2}]
+};
 const quiet = new Set();
-let eqHold = 0, eqTimer = 0, eqBands = IC705.map(b => ({...b}));
+let eqHold = 0, eqTimer = 0, eqOn = false, eqBands = PROFILES['IC-705'].map(b => ({...b}));
 const eqIn = [0, 1, 2].map(i => {
   const t = document.createElement('div'), o = {}; t.className = 'eqt'; t.textContent = 'Band ' + (i + 1); $('eqb').append(t);
   for (const [k, name, min, max, step, fmt] of EQ_F) {
     const l = document.createElement('label'), s = document.createElement('span'), e = document.createElement('input'), v = document.createElement('b');
     l.className = 'eqr'; s.textContent = name; Object.assign(e, {type: 'range', min, max, step}); e.setAttribute('aria-label', 'Band ' + (i + 1) + ' ' + name);
-    e.oninput = () => { eqBands[i][k] = +e.value; v.textContent = fmt(+e.value); eqCurve(); eqSend(); };
+    e.oninput = () => { eqBands[i][k] = +e.value; eqOn = true; v.textContent = fmt(+e.value); eqCurve(); eqSend(); };
     l.append(s, e, v); $('eqb').append(l); o[k] = x => { e.value = x; v.textContent = fmt(x); };
   }
   return o;
 });
 function eqShow(q) {
-  $('eqon').checked = !!q.on; eqBands = q.bands.map(b => ({...b}));
+  eqOn = !!q.on; eqBands = q.bands.map(b => ({...b}));
   eqBands.forEach((b, i) => EQ_F.forEach(([k]) => eqIn[i][k](b[k]))); eqCurve();
 }
 function eqSend() {
   eqHold = Date.now() + 1500;
   if (eqTimer) return;
-  eqTimer = setTimeout(() => { eqTimer = 0; eqHold = Date.now() + 1500; quiet.add(nextId); cmd({t: 'set', radio: {eq: {bands: eqBands}}}); }, 200);
+  eqTimer = setTimeout(() => { eqTimer = 0; eqHold = Date.now() + 1500; quiet.add(nextId); cmd({t: 'set', radio: {eq: {on: true, bands: eqBands}}}); }, 200);
 }
 // The same formula as peak_design() in dsp.c, at 8 kHz
 function eqGain(f) {
@@ -355,18 +358,27 @@ function eqGain(f) {
     return sum + 20 * Math.log10(mag(1 + al * A, c, 1 - al * A) / mag(1 + al / A, c, 1 - al / A));
   }, 0);
 }
+// The selector follows from the values: None = off, a profile = its values, Custom = anything else (only in the list while there are such values)
+function eqSelect() {
+  const name = Object.keys(PROFILES).find(n => PROFILES[n].every((b, i) => EQ_F.every(([k]) => b[k] === eqBands[i][k]))) || 'Custom';
+  const list = ['None', ...Object.keys(PROFILES), ...(name === 'Custom' ? [name] : [])];
+  if ($('eqp').options.length !== list.length) $('eqp').replaceChildren(...list.map(n => new Option(n)));
+  $('eqp').value = eqOn ? name : 'None';
+}
 function eqCurve() {
+  eqSelect();
   const X = f => 300 * Math.log(f / 200) / Math.log(3500 / 200), Y = d => Math.max(1, Math.min(99, 35 - d * 3.5));
   let d = '', g = '';
   for (let x = 0; x <= 300; x += 3) d += (x ? 'L' : 'M') + x + ' ' + Y(eqGain(200 * (3500 / 200) ** (x / 300))).toFixed(1);
   for (const db of [6, 0, -6, -12]) g += `<line x1="0" x2="300" y1="${Y(db)}" y2="${Y(db)}"/><text x="3" y="${Y(db) - 2}">${fmtDb(db)}</text>`;
   for (const f of [500, 1000, 2000]) g += `<line y1="0" y2="100" x1="${X(f)}" x2="${X(f)}"/><text x="${X(f) + 3}" y="97">${f < 1000 ? f + ' Hz' : f / 1000 + ' kHz'}</text>`;
-  $('eqc').innerHTML = g + `<path d="${d}"/>`; $('eqc').classList.toggle('off', !$('eqon').checked);
+  $('eqc').innerHTML = g + `<path d="${d}"/>`; $('eqc').classList.toggle('off', !eqOn);
 }
-const eqSet = (on, bands) => { clearTimeout(eqTimer); eqTimer = 0; eqHold = 0; cmd({t: 'set', radio: {eq: bands ? {on, bands} : {on}}}); };
-$('eqon').onchange = () => { eqCurve(); eqSet($('eqon').checked, eqBands); };
-$('eqic').onclick = () => eqSet(true, IC705);
-$('eqflat').onclick = () => eqSet($('eqon').checked, eqBands.map(b => ({...b, db: 0})));
+$('eqp').onchange = () => {
+  const n = $('eqp').value, eq = n === 'None' ? {on: false} : n === 'Custom' ? {on: true} : {on: true, bands: PROFILES[n]};
+  clearTimeout(eqTimer); eqTimer = 0; eqHold = 0;
+  eqShow({on: eq.on, bands: eq.bands || eqBands}); cmd({t: 'set', radio: {eq}});
+};
 // Only a changed TG is sent: sending the same one would also end a monitored TG at once
 function setTg(tg) {
   if (!Number.isInteger(tg) || tg < 0 || tg > 99999999) return say('A TG is a number from 0 to 99999999', false);
