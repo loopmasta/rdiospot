@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<style>#demo{margin:0 0 .9rem;padding:.7rem 1rem;border:1px solid var(--acc);border-radius:12px;font-size:.85rem;color:var(--fg);background:color-mix(in srgb,var(--acc) 9%,var(--card))} #demo a{color:var(--acc)}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>rdiospot demo</title>
+<link rel="icon" type="image/png" href="../icon.png"><link rel="apple-touch-icon" href="../icon.png">
+<style>
+:root{color-scheme:light dark;--bg:#f2f3f6;--card:#fff;--field:#f6f7f9;--fg:#15171a;--mut:#6b7280;--line:#e3e6ea;--acc:#2563eb;--ok:#16a34a;--warn:#d97706;--err:#dc2626;--sh:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#181b21;--field:#20242b;--fg:#e8eaed;--mut:#9aa1ab;--line:#2a2f37;--acc:#4f8cff;--ok:#3ecf8e;--warn:#f5a524;--err:#ff5d5d;--sh:none}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:36rem;margin:0 auto;padding:max(1rem,env(safe-area-inset-top)) 1rem 5rem;background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased}
+header{display:flex;align-items:center;gap:.75rem;margin:.25rem 0 1rem}
+header img{width:44px;height:44px;border-radius:11px;box-shadow:var(--sh)}
+h1{font-size:1.35rem;line-height:1.1;margin:0;letter-spacing:-.01em}
+#sub{display:block;font-size:.8rem;color:var(--mut)} #sub a{color:inherit} #sub a:hover{color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem 1.1rem;margin:0 0 .9rem;box-shadow:var(--sh)}
+h2{font-size:.75rem;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:0 0 .4rem}
+#status{--tone:var(--line);border-left:5px solid var(--tone);padding:.85rem 1rem;font-variant-numeric:tabular-nums;transition:background .3s,border-color .3s}
+#status div{display:flex;align-items:center;gap:.4rem;padding:.12rem 0;overflow-wrap:anywhere}
+#status .k{color:var(--mut)}
+#status a{color:var(--acc);text-decoration:none} #status a:hover{text-decoration:underline}
+#status .net::before,#status .lk::before,#status .live::before,#status .idle::before{content:"";flex:none;width:.55rem;height:.55rem;border-radius:50%;background:var(--lt,var(--mut))}
+#status[data-link=ok]{--tone:var(--ok);--lt:var(--ok)} #status[data-link=warn]{--tone:var(--warn);--lt:var(--warn)} #status[data-link=err]{--tone:var(--err);--lt:var(--err)}
+#status[data-talk]{background:color-mix(in srgb,var(--tone) 9%,var(--card))}
+#status[data-talk=rx]{--tone:var(--ok)} #status[data-talk=tx]{--tone:var(--err)}
+#status .idle::before{background:var(--mut)} #status .net::before{background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 20%,transparent)} #status .live::before{background:var(--tone);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--tone) 25%,transparent)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+label{display:block;margin:.85rem 0 .3rem;font-size:.85rem;font-weight:500;color:var(--mut)}
+input,select,button{font:inherit;color:inherit;height:2.75rem;border-radius:10px}
+input,select{width:100%;padding:0 .8rem;border:1px solid var(--line);background:var(--field);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+input:invalid{border-color:var(--err)}
+input::placeholder{color:var(--mut);opacity:.8}
+input[type=number]{font-variant-numeric:tabular-nums}
+select{appearance:none;-webkit-appearance:none;padding-right:2.2rem;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238a919c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right .9rem center}
+button{display:block;width:100%;margin-top:1rem;padding:0 1rem;border:1px solid var(--acc);background:var(--acc);color:#fff;font-weight:600;cursor:pointer;transition:filter .15s,transform .1s}
+button:hover{filter:brightness(1.08)} button:active{transform:scale(.98)}
+button.sec{background:transparent;color:var(--acc)} button.dng{background:transparent;color:var(--err);border-color:var(--err)}
+.row{display:flex;gap:.6rem} .row>*{flex:1;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5rem,1fr));gap:0 .6rem}
+.chk{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:1rem;margin:.9rem 0 0;font-size:.95rem;font-weight:400;color:var(--fg);cursor:pointer}
+.chk input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:2.9rem;height:1.7rem;margin:0;padding:0;border:0;border-radius:1rem;background:var(--line);cursor:pointer;transition:background .2s}
+.chk input::before{content:"";position:absolute;top:.15rem;left:.15rem;width:1.4rem;height:1.4rem;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.chk input:checked{background:var(--acc)} .chk input:checked::before{transform:translateX(1.2rem)}
+.chk.sm{font-size:.85rem;color:var(--mut);margin-top:.6rem}
+.val{display:flex;justify-content:space-between;gap:1rem}
+.val b{color:var(--fg);font-variant-numeric:tabular-nums}
+input[type=range]{height:1.8rem;padding:0;border:0;background:none;accent-color:var(--acc);box-shadow:none}
+.eqr{display:grid;grid-template-columns:4.6rem 1fr 4.2rem;align-items:center;gap:.6rem;margin:0;font-size:.85rem} .eqr b{color:var(--fg);text-align:right;font-variant-numeric:tabular-nums}
+.eqt{margin:.8rem 0 0;font-size:.85rem;font-weight:600}
+#eqc{display:block;width:100%;margin:.9rem 0 0;border:1px solid var(--line);border-radius:10px;background:var(--field)}
+#eqc line{stroke:var(--line)} #eqc text{fill:var(--mut);font-size:8px} #eqc path{fill:none;stroke:var(--acc);stroke-width:2} #eqc.off path{stroke:var(--mut);stroke-dasharray:4 3}
+.hint{margin:.4rem 0 0;font-size:.8rem;color:var(--mut)}
+.inl button{flex:none;width:auto;margin:0;min-width:5rem}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;margin:.15rem 0 .6rem}
+.chips:empty::before{content:"none yet";font-size:.9rem;color:var(--mut)}
+.chip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--field);transition:background .2s,border-color .2s}
+.chip button{all:unset;box-sizing:border-box;height:2.3rem;padding:0 .35rem 0 .85rem;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;border-radius:999px}
+.chip button.x{padding:0 .75rem 0 .35rem;font-weight:400;font-size:1.1rem;color:var(--mut)}
+.chip button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.chip:hover{border-color:var(--acc)}
+.chip.cur{background:var(--acc);border-color:var(--acc);color:#fff} .chip.cur button.x{color:rgba(255,255,255,.75)}
+#msg{position:fixed;left:50%;bottom:max(1rem,env(safe-area-inset-bottom));z-index:9;width:max-content;max-width:calc(100% - 2rem);padding:.7rem 1rem;border-radius:12px;background:var(--fg);color:var(--bg);font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.25);transform:translate(-50%,calc(100% + 2rem));transition:transform .25s;cursor:pointer}
+#msg.show{transform:translate(-50%,0)} #msg.err{background:var(--err);color:#fff}
+</style></head><body>
+<header><img src="../icon.png" alt=""><div><h1>rdiospot</h1><span id="sub"><span id="fw"></span><a href="https://github.com/loopmasta/rdiospot" target="rdiospot">github.com/loopmasta/rdiospot</a></span></div></header>
+<div id="demo"><b>Demo</b> with example data, no real hotspot. Try everything: nothing you enter is sent or stored, and a reload starts over. <a href="../">Install rdiospot</a></div>
+<div id="status" class="card">connecting…</div><div id="msg" role="status"></div>
+
+<!-- After joining a network: everything but the band. In access point mode (the setup): only the band and the Wi-Fi. -->
+<div id="full" hidden>
+<section class="card"><h2>Talkgroup</h2>
+<label>TG</label><div class="row inl"><input id="tg" type="number" min="0" placeholder="TG number" inputmode="numeric"><button id="tgset">Set</button></div>
+<label>Monitored TGs (up to 10)</label><div id="chips" class="chips"></div>
+<div class="row inl"><input id="monadd" type="number" min="1" max="99999999" placeholder="Add a TG" inputmode="numeric"><button id="monaddb" class="sec">Add</button></div>
+<p class="hint">Tap a TG to switch to it.</p>
+<label class="chk"><input id="monjump" type="checkbox">Switch to an active monitored TG</label>
+</section>
+
+<section class="card"><h2>Radio</h2>
+<label id="freql">Frequency (MHz)</label><input id="freq" type="number" step="0.0001" inputmode="decimal">
+<div class="grid"><div><label>CTCSS RX (0 = off)</label><input id="crx" type="number" min="0" max="38" inputmode="numeric"></div>
+<div><label>CTCSS TX (0 = off)</label><input id="ctx" type="number" min="0" max="38" inputmode="numeric"></div>
+<div><label>Squelch (0-8)</label><input id="sq" type="number" min="0" max="8" inputmode="numeric"></div></div>
+<label>Bandwidth</label><select id="bw"><option value="25">25 kHz</option><option value="12.5">12.5 kHz</option></select>
+<label>Transmit power</label><select id="pwr"><option value="low">Low (0.5 W)</option><option value="high">High (1 W)</option></select>
+<button id="radioset">Set radio</button>
+</section>
+
+<section class="card"><h2>Time-out timer (TOT)</h2>
+<label>Longest transmission, in both directions (1-10 minutes)</label><div class="row inl"><input id="txlim" type="number" min="1" max="10" step="any" inputmode="decimal"><button id="txlimset">Set</button></div>
+</section>
+
+<section class="card"><h2>Audio levels</h2>
+<label class="val"><span>Uplink: level sent to the server (RF in)</span><b id="rxgv"></b></label>
+<input id="rxg" type="range" min="-12" max="12" step="1" value="0">
+<label class="val"><span>Downlink: level your radio hears (RF out)</span><b id="txgv"></b></label>
+<input id="txg" type="range" min="-12" max="12" step="1" value="0">
+</section>
+
+<section class="card"><h2>Equalizer</h2>
+<label class="chk"><input id="eqon" type="checkbox">Fit the downlink to the speaker of your radio</label>
+<svg id="eqc" viewBox="0 0 300 100" role="img" aria-label="Curve of the equalizer"></svg>
+<div id="eqb"></div>
+<div class="row"><button class="sec" id="eqic">IC-705 speaker</button><button class="sec" id="eqflat">Flat</button></div>
+<p class="hint">Changes apply at once, also while somebody talks. IC-705 speaker: measured with the radio's internal speaker.</p>
+</section>
+
+<section class="card"><h2>Reflector (SvxLink server)</h2>
+<label>Callsign</label><input id="call" autocapitalize="characters" autocorrect="off" spellcheck="false">
+<label>Key</label><input id="key" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+<label class="chk sm"><input id="kshow" type="checkbox">Show key</label>
+<button id="reflset">Save reflector settings</button>
+</section>
+
+<section class="card"><h2>Station info (optional, public)</h2>
+<label>Name (sysop)</label><input id="sysop" maxlength="48">
+<label>Locator (Maidenhead, e.g. JO62RM)</label><input id="locator" maxlength="8" autocapitalize="characters">
+<label>Location</label><input id="location" maxlength="48">
+<label>Link (website)</label><input id="website" maxlength="100" placeholder="https://" inputmode="url">
+<button id="stset">Save station info</button>
+</section>
+</div>
+
+<section id="setup" class="card" hidden><h2>Radio module band</h2>
+<select id="band"><option value="vhf">2 m (VHF, 134-174 MHz)</option><option value="uhf">70 cm (UHF, 400-480 MHz)</option></select>
+</section>
+
+<section id="wifi" class="card" hidden><h2>Wi-Fi</h2>
+<label>Network</label><input id="ssid" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off">
+<label>Password</label><input id="wpass" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false">
+<label class="chk sm"><input id="wshow" type="checkbox">Show password</label>
+<div class="row"><button id="join">Join</button><button id="forget" class="dng">Forget</button><button id="ident" class="sec">Identify</button></div>
+</section>
+
+<script>
+// The demo: a simulated hotspot in place of the WebSocket. Messages as in protocol.md.
+window.WebSocket = class {
+  constructor() {
+    this.readyState = 1;
+    this.s = {
+      link: {state: 'online', tg: 26599, active_tg: 26599, monitor: [91, 262, 26599], monitor_jump: true, retry_in_s: 0, error: null}, talker: null,
+      radio: {band: 'vhf', freq_hz: 145300000, ctcss_rx: 0, ctcss_tx: 0, sq: 1, bw_khz: 25, power: 'low', tune_pending: false, rx_gain_db: 0, tx_gain_db: 0, tx_limit_s: 300,
+        eq: {on: true, bands: [{hz: 420, db: -9, q: 1.2}, {hz: 3000, db: 3, q: 1.5}, {hz: 1500, db: 0, q: 1}]}, rx: {open: false}, tx: {on: false}},
+      reflector: {call: 'DB0XYZ', key_set: true}, station: {sysop: 'Max', locator: 'JO62RM', location: 'Berlin', website: ''},
+      net: {mode: 'sta', ssid: 'HomeNetwork', password_set: true, ip: '192.168.1.40'}
+    };
+    setTimeout(() => { this.onopen(); this.out({t: 'hello', proto: 1, fw: '0.2.24'}); this.push(); this.talk(0); }, 50);
+  }
+  out(m) { this.onmessage({data: JSON.stringify(m)}); }
+  push() { this.out({t: 'state', ...this.s}); }
+  // who talks, in a loop: a station on the network (TX), a pause, the own radio (RX), a pause
+  talk(i) {
+    const own = i % 4 === 2, on = i % 2 === 0, tg = this.s.link.active_tg;
+    this.s.talker = on && tg ? {tg, call: own ? this.s.reflector.call : 'DL1ABC-L', self: own} : null;
+    this.s.radio.tx.on = on && !own && !!tg; this.s.radio.rx.open = own;
+    this.push(); setTimeout(() => this.talk(i + 1), on ? 7000 : 3000);
+  }
+  send(text) {
+    const m = JSON.parse(text), s = this.s;
+    const err = msg => setTimeout(() => this.out({t: 'err', id: m.id, code: 'demo', msg}), 60);
+    if (m.t === 'config' && (m.join || m.forget_network)) return err('the demo has no Wi-Fi to change');
+    if (m.link) { Object.assign(s.link, m.link); if (m.link.tg !== undefined) s.link.active_tg = m.link.tg; s.link.monitor = [...new Set(s.link.monitor)].sort((a, b) => a - b); }
+    if (m.radio) { const {eq, ...rest} = m.radio; Object.assign(s.radio, rest); if (eq) Object.assign(s.radio.eq, eq); }
+    if (m.station) Object.assign(s.station, m.station);
+    if (m.reflector) {
+      const call = (m.reflector.call || '').toUpperCase();
+      if (!/^[A-Z0-9-]{3,16}$/.test(call)) return err('callsign: 3 to 16 letters, digits or hyphens');
+      s.reflector.call = call;                                       // the key is dropped here
+    }
+    setTimeout(() => { this.push(); this.out({t: 'ack', id: m.id}); }, 60);
+  }
+};
+</script>
+<script>
+const $ = id => document.getElementById(id);
+let ws, nextId = 1, state = {}, retry = 0, replaced = false, msgTimer;
+// Messages show as a toast at the bottom: success disappears after 2.5 s, an error after 8 s; a tap closes it
+const say = (t, ok) => {
+  const m = $('msg'); clearTimeout(msgTimer);
+  if (!t) { m.classList.remove('show'); return; }
+  m.textContent = t; m.className = (ok ? 'ok' : 'err') + ' show';
+  msgTimer = setTimeout(() => m.classList.remove('show'), ok ? 2500 : 8000);
+};
+$('msg').onclick = () => say('');
+// The status card: rows are [key, value] pairs or plain text; a value is text or a list of text and elements (links). link colours the card and the svxlink dot (ok, warn, err), talk marks RX or TX.
+function showStatus(rows, link, talk) {
+  const el = $('status');
+  el.replaceChildren(...rows.map(r => {
+    const d = document.createElement('div');
+    if (Array.isArray(r)) { const k = document.createElement('span'); k.className = 'k'; k.textContent = r[0]; const v = document.createElement('span'); v.append(...[].concat(r[1])); d.append(k, v); if (r[2]) d.className = r[2]; }
+    else d.textContent = r;
+    return d;
+  }));
+  if (link) el.dataset.link = link; else delete el.dataset.link;
+  if (talk) el.dataset.talk = talk; else delete el.dataset.talk;
+}
+const LINK_TONE = {online: 'ok', connecting: 'warn', login: 'warn', retry: 'warn', paused: 'warn', no_config: 'err', waiting_wifi: 'err', denied: 'err'};
+// JSON merge patch (RFC 7386): null removes, objects merge, everything else replaces
+function merge(t, p) {
+  if (p === null || typeof p !== 'object' || Array.isArray(p)) return p;
+  if (t === null || typeof t !== 'object' || Array.isArray(t)) t = {};
+  for (const k in p) { if (p[k] === null) delete t[k]; else t[k] = merge(t[k], p[k]); }
+  return t;
+}
+function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); else say('not connected', false); }
+const pending = {};   // command id -> ids of the fields it sends
+function cmd(o, fields) { o.id = nextId++; if (fields) pending[o.id] = fields; send(o); }
+// The module's band (radio.band): the frequency must be inside it (the hotspot checks it too, out_of_band)
+const BANDS = {vhf: {min: 134, max: 174, name: '2 m'}, uhf: {min: 400, max: 480, name: '70 cm'}};
+const fmtDb = v => (v > 0 ? '+' : '') + v + ' dB';
+// A field the user has changed keeps the user's value until the command that sends it is acknowledged: state updates come with every talk and
+// would otherwise put the stored value back while the user is still filling in the other fields
+function setIfIdle(el, v) { if (document.activeElement !== el && !el.dataset.dirty) el.value = v; }
+document.addEventListener('input', e => { const t = e.target; if (t.matches('select,input:not([type=checkbox]):not([type=range])')) t.dataset.dirty = 1; });
+// The TG's page on the FM-Funknetz dashboard (name, who is on it). Always in the same window: a named target is reused, but only while the
+// page is its opener, so no noopener (that would open a new window each time)
+function tgLink(tg) {
+  const a = document.createElement('a');
+  a.href = 'https://dashboard.fm-funknetz.de/tg.php?tg=' + encodeURIComponent(tg); a.target = 'rdiospot';
+  a.textContent = 'TG ' + tg;
+  return a;
+}
+// The talker, linked to the QRZ page of the callsign in it: DL1ABC-L, DL1ABC/P and F/DL1ABC all open DL1ABC. A name without a callsign stays text.
+function callLink(name) {
+  const call = name.toUpperCase().split(/[^A-Z0-9]+/).find(p => /^([A-Z]{1,2}|[A-Z]\d|\d[A-Z]{1,2})\d{1,4}[A-Z]{1,4}$/.test(p));
+  if (!call) return name;
+  const a = document.createElement('a');
+  a.href = 'https://www.qrz.com/db/' + call; a.target = 'rdiospot';   // the same window as the TG link
+  a.textContent = name;
+  return a;
+}
+function render() {
+  const l = state.link || {}, r = state.radio || {}, f = state.reflector || {}, n = state.net || {}, t = state.talker;
+  const ap = n.mode === 'ap';
+  $('full').hidden = !n.mode || ap; $('setup').hidden = !ap; $('wifi').hidden = !n.mode;
+  setIfIdle($('band'), r.band ?? 'vhf');
+  setIfIdle($('ssid'), n.mode === 'sta' ? n.ssid : '');
+  $('wpass').placeholder = n.password_set ? 'Password saved (leave empty to keep it)' : 'Empty = open network';
+  if (ap) { showStatus(['Setup: choose the band of the radio module, then join a Wi-Fi network. The full settings follow on that network.'], 'warn'); return; }
+  const lines = [];
+  if (n.ip) lines.push(['rdiospot:', 'ip · ' + n.ip, 'net']);   // green dot: the page is connected (the card shows only text while it is not)           // for clients without mDNS (.local names)
+  const tg = l.active_tg || l.tg || 0;   // the TG selected now: the home TG or a monitored one
+  lines.push(['svxlink:', [(l.state || '?') + ' · ', tg ? tgLink(tg) : 'TG 0'], 'lk']);
+  const now = [], tx = r.tx && r.tx.on, rx = r.rx && r.rx.open;
+  if (t) now.push(callLink(t.call || '?'));
+  if (rx) now.push('RX');
+  if (tx) now.push('TX');
+  lines.push(now.length ? ['talking:', now.flatMap((x, i) => i ? [' · ', x] : [x]), 'live'] : ['talking:', '–', 'idle']);   // always there, so the page does not jump when a talk starts or ends
+  showStatus(lines, LINK_TONE[l.state], tx ? 'tx' : now.length ? 'rx' : '');
+  setIfIdle($('tg'), l.tg ?? ''); renderChips(l.monitor || [], l.active_tg || l.tg); $('monjump').checked = !!l.monitor_jump;
+  const b = BANDS[r.band] || BANDS.vhf;
+  $('freq').min = b.min; $('freq').max = b.max; $('freql').textContent = 'Frequency (MHz, ' + b.min + ' to ' + b.max + ')';
+  setIfIdle($('freq'), r.freq_hz ? r.freq_hz / 1e6 : '');
+  setIfIdle($('crx'), r.ctcss_rx ?? ''); setIfIdle($('ctx'), r.ctcss_tx ?? ''); setIfIdle($('sq'), r.sq ?? '');
+  setIfIdle($('bw'), r.bw_khz ?? 25); setIfIdle($('pwr'), r.power ?? 'low');
+  setIfIdle($('rxg'), r.rx_gain_db ?? 0); setIfIdle($('txg'), r.tx_gain_db ?? 0);
+  setIfIdle($('txlim'), r.tx_limit_s ? +(r.tx_limit_s / 60).toFixed(2) : '');
+  if (r.eq && Date.now() > eqHold) eqShow(r.eq);
+  $('rxgv').textContent = fmtDb(+$('rxg').value); $('txgv').textContent = fmtDb(+$('txg').value);
+  $('radioset').textContent = r.tune_pending ? 'Set radio (change waiting for the end of the talk)' : 'Set radio';
+  setIfIdle($('call'), f.call ?? '');
+  const sti = state.station || {};
+  setIfIdle($('sysop'), sti.sysop ?? ''); setIfIdle($('locator'), sti.locator ?? ''); setIfIdle($('location'), sti.location ?? ''); setIfIdle($('website'), sti.website ?? '');
+  $('key').placeholder = f.key_set ? 'Key saved (leave empty to keep it)' : 'No key saved yet';
+  if (n.host) followRename(n.host);
+}
+function connect() {
+  ws = new WebSocket('ws://' + location.host + '/ws', 'svxhotspot.v1');
+  ws.onopen = () => { retry = 0; say(''); };
+  ws.onclose = () => {
+    if (replaced) return;               // another page took over: do not take it back by reconnecting (two pages would fight)
+    showStatus(['disconnected, retrying…'], 'warn'); setTimeout(connect, Math.min(5000, 500 * ++retry));
+  };
+  ws.onmessage = e => {
+    let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+    switch (m.t) {
+      case 'hello': state.hello = m; $('fw').textContent = 'v' + m.fw + ' · '; render(); break;
+      case 'state': delete m.t; state = merge(state, m); render(); break;
+      case 'ack': { const f = pending[m.id]; delete pending[m.id]; if (f) { f.forEach(id => delete $(id).dataset.dirty); render(); } if (quiet.delete(m.id)) break; say('done', true); break; }
+      case 'err': delete pending[m.id]; if (quiet.delete(m.id)) { eqHold = 0; render(); } say(m.code + ': ' + m.msg, false); break;   // the fields keep the user's values, to correct them
+      case 'event':
+        if (m.e === 'restarting') say('restarting… reconnect in a few seconds (a new network means a new address)', true);
+        else if (m.e === 'join') say('join ' + m.result + ': "' + m.ssid + '" ' + (m.ip || m.reason || ''), m.result === 'ok');
+        else if (m.e === 'tune_failed') say('The module refused the new tuning: the previous one is back', false);
+        else if (m.e === 'tx_stopped' && m.reason === 'time_limit') say('Time limit reached: the rest of this talk is not transmitted', false);
+        else if (m.e === 'rx_stopped' && m.reason === 'time_limit') say('Time limit reached: the rest of your talk is not sent to the network', false);
+        else if (m.e === 'replaced') { replaced = true; showStatus(['Another page or app has taken over (one at a time). Reload this page to take it back.'], 'warn'); say(''); }
+        else if (m.e === 'link_error') say('server: ' + m.msg, false);
+        break;
+    }
+  };
+}
+$('rxg').oninput = () => $('rxgv').textContent = fmtDb(+$('rxg').value);
+$('txg').oninput = () => $('txgv').textContent = fmtDb(+$('txg').value);
+$('rxg').onchange = () => cmd({t: 'set', radio: {rx_gain_db: +$('rxg').value}});
+$('txg').onchange = () => cmd({t: 'set', radio: {tx_gain_db: +$('txg').value}});
+$('band').onchange = () => cmd({t: 'config', band: $('band').value}, ['band']);
+// The equalizer: three peaking filters. A slider applies while it is dragged, at most five times a second; updates from the hotspot do not move the
+// sliders until 1.5 s after the last change here (eqHold). Ranges: protocol.md, radio.eq
+const EQ_F = [['hz', 'Frequency', 200, 3500, 10, v => v + ' Hz'], ['db', 'Gain', -12, 6, .5, fmtDb], ['q', 'Q (width)', .3, 4, .1, v => v.toFixed(1)]];
+const IC705 = [{hz: 420, db: -9, q: 1.2}, {hz: 3000, db: 3, q: 1.5}, {hz: 1500, db: 0, q: 1}];
+const quiet = new Set();
+let eqHold = 0, eqTimer = 0, eqBands = IC705.map(b => ({...b}));
+const eqIn = [0, 1, 2].map(i => {
+  const t = document.createElement('div'), o = {}; t.className = 'eqt'; t.textContent = 'Band ' + (i + 1); $('eqb').append(t);
+  for (const [k, name, min, max, step, fmt] of EQ_F) {
+    const l = document.createElement('label'), s = document.createElement('span'), e = document.createElement('input'), v = document.createElement('b');
+    l.className = 'eqr'; s.textContent = name; Object.assign(e, {type: 'range', min, max, step}); e.setAttribute('aria-label', 'Band ' + (i + 1) + ' ' + name);
+    e.oninput = () => { eqBands[i][k] = +e.value; v.textContent = fmt(+e.value); eqCurve(); eqSend(); };
+    l.append(s, e, v); $('eqb').append(l); o[k] = x => { e.value = x; v.textContent = fmt(x); };
+  }
+  return o;
+});
+function eqShow(q) {
+  $('eqon').checked = !!q.on; eqBands = q.bands.map(b => ({...b}));
+  eqBands.forEach((b, i) => EQ_F.forEach(([k]) => eqIn[i][k](b[k]))); eqCurve();
+}
+function eqSend() {
+  eqHold = Date.now() + 1500;
+  if (eqTimer) return;
+  eqTimer = setTimeout(() => { eqTimer = 0; eqHold = Date.now() + 1500; quiet.add(nextId); cmd({t: 'set', radio: {eq: {bands: eqBands}}}); }, 200);
+}
+// The same formula as peak_design() in dsp.c, at 8 kHz
+function eqGain(f) {
+  return eqBands.reduce((sum, b) => {
+    const w = 2 * Math.PI * b.hz / 8000, al = Math.sin(w) / (2 * b.q), A = 10 ** (b.db / 40), c = -2 * Math.cos(w), p = 2 * Math.PI * f / 8000;
+    const mag = (x, y, z) => Math.hypot(x + y * Math.cos(p) + z * Math.cos(2 * p), y * Math.sin(p) + z * Math.sin(2 * p));
+    return sum + 20 * Math.log10(mag(1 + al * A, c, 1 - al * A) / mag(1 + al / A, c, 1 - al / A));
+  }, 0);
+}
+function eqCurve() {
+  const X = f => 300 * Math.log(f / 200) / Math.log(3500 / 200), Y = d => Math.max(1, Math.min(99, 35 - d * 3.5));
+  let d = '', g = '';
+  for (let x = 0; x <= 300; x += 3) d += (x ? 'L' : 'M') + x + ' ' + Y(eqGain(200 * (3500 / 200) ** (x / 300))).toFixed(1);
+  for (const db of [6, 0, -6, -12]) g += `<line x1="0" x2="300" y1="${Y(db)}" y2="${Y(db)}"/><text x="3" y="${Y(db) - 2}">${fmtDb(db)}</text>`;
+  for (const f of [500, 1000, 2000]) g += `<line y1="0" y2="100" x1="${X(f)}" x2="${X(f)}"/><text x="${X(f) + 3}" y="97">${f < 1000 ? f + ' Hz' : f / 1000 + ' kHz'}</text>`;
+  $('eqc').innerHTML = g + `<path d="${d}"/>`; $('eqc').classList.toggle('off', !$('eqon').checked);
+}
+const eqSet = (on, bands) => { clearTimeout(eqTimer); eqTimer = 0; eqHold = 0; cmd({t: 'set', radio: {eq: bands ? {on, bands} : {on}}}); };
+$('eqon').onchange = () => { eqCurve(); eqSet($('eqon').checked, eqBands); };
+$('eqic').onclick = () => eqSet(true, IC705);
+$('eqflat').onclick = () => eqSet($('eqon').checked, eqBands.map(b => ({...b, db: 0})));
+// Only a changed TG is sent: sending the same one would also end a monitored TG at once
+function setTg(tg) {
+  if (!Number.isInteger(tg) || tg < 0 || tg > 99999999) return say('A TG is a number from 0 to 99999999', false);
+  if (tg === (state.link || {}).tg) return say('TG ' + tg + ' is already set', true);
+  cmd({t: 'set', link: {tg}}, ['tg']);
+}
+$('tgset').onclick = () => setTg(parseInt($('tg').value || '0', 10));
+// Monitored TGs as chips: a tap on the number makes it the TG (link.tg), the x removes it. Adding and removing apply at once.
+// The chip of the TG the hotspot is on now (the home TG or a monitored one it switched to) is highlighted.
+const monList = () => (state.link || {}).monitor || [];
+function renderChips(mon, cur) {
+  $('chips').replaceChildren(...mon.map(n => {
+    const c = document.createElement('span'), go = document.createElement('button'), x = document.createElement('button');
+    c.className = 'chip' + (n === cur ? ' cur' : '');
+    go.textContent = n; go.title = 'Switch to TG ' + n; go.onclick = () => setTg(n);
+    x.className = 'x'; x.textContent = '×'; x.title = 'Remove TG ' + n; x.setAttribute('aria-label', x.title);
+    x.onclick = () => cmd({t: 'set', link: {monitor: monList().filter(t => t !== n)}});
+    c.append(go, x); return c;
+  }));
+}
+function addMon() {
+  const n = Number($('monadd').value), mon = monList();
+  if (!$('monadd').value.trim() || !Number.isInteger(n) || n < 1 || n > 99999999) return say('A monitored TG is a number from 1 to 99999999', false);
+  if (mon.includes(n)) return say('TG ' + n + ' is already in the list', false);
+  if (mon.length >= 10) return say('Up to 10 monitored TGs: remove one first', false);
+  cmd({t: 'set', link: {monitor: [...mon, n]}}); $('monadd').value = '';
+}
+$('monaddb').onclick = addMon;
+$('monadd').onkeydown = e => { if (e.key === 'Enter') addMon(); };
+$('tg').onkeydown = e => { if (e.key === 'Enter') $('tgset').click(); };
+// Switching applies at once: while the TG is quiet (30 s without activity) and somebody starts to talk on a monitored TG, the hotspot switches there,
+// and back to the TG above after 30 s of quiet on the monitored one.
+$('monjump').onchange = () => cmd({t: 'set', link: {monitor_jump: $('monjump').checked}});
+// An empty or wrong field must not be sent: an empty one would count as 0 (squelch always open, CTCSS off)
+const whole = (id, max) => { const v = $(id).value.trim(); return /^\d+$/.test(v) && +v <= max ? +v : null; };
+$('txlimset').onclick = () => {
+  const s = Math.round(parseFloat($('txlim').value) * 60);
+  if (!(s >= 60 && s <= 600)) return say('The longest transmission is 1 to 10 minutes', false);
+  cmd({t: 'set', radio: {tx_limit_s: s}}, ['txlim']);
+};
+$('txlim').onkeydown = e => { if (e.key === 'Enter') $('txlimset').click(); };
+$('radioset').onclick = () => {
+  const b = BANDS[(state.radio || {}).band] || BANDS.vhf, mhz = parseFloat($('freq').value), steps = mhz * 1e4;
+  if (!(mhz >= b.min && mhz <= b.max)) return say('The frequency must be ' + b.min + ' to ' + b.max + ' MHz (' + b.name + ', the band of the radio module)', false);
+  if (Math.abs(steps - Math.round(steps)) > 1e-6) return say('The frequency is set in steps of 0.0001 MHz (100 Hz)', false);
+  const crx = whole('crx', 38), ctx = whole('ctx', 38), sq = whole('sq', 8);
+  if (crx === null || ctx === null) return say('CTCSS is a number from 0 to 38 (0 = off)', false);
+  if (sq === null) return say('The squelch is a number from 0 to 8', false);
+  cmd({t: 'set', radio: {freq_hz: Math.round(steps) * 100, ctcss_rx: crx, ctcss_tx: ctx, sq, bw_khz: +$('bw').value, power: $('pwr').value}},
+      ['freq', 'crx', 'ctx', 'sq', 'bw', 'pwr']);   // one command: the power applies with the tuning (the H/L pin at once, a retune after a running transmission)
+};
+$('stset').onclick = () => cmd({t: 'config', station: {sysop: $('sysop').value.trim(), locator: $('locator').value.trim(), location: $('location').value.trim(), website: $('website').value.trim()}}, ['sysop', 'locator', 'location', 'website']);
+$('reflset').onclick = () => { const r = {call: $('call').value.trim()}; if ($('key').value) r.key = $('key').value; cmd({t: 'config', reflector: r}, ['call', 'key']); $('key').value = ''; };
+$('kshow').onchange = () => $('key').type = $('kshow').checked ? 'text' : 'password';
+$('wshow').onchange = () => $('wpass').type = $('wshow').checked ? 'text' : 'password';
+$('join').onclick = () => cmd({t: 'config', join: {ssid: $('ssid').value.trim(), password: $('wpass').value}}, ['ssid', 'wpass']);
+$('forget').onclick = () => cmd({t: 'config', forget_network: true});
+$('ident').onclick = () => cmd({t: 'identify'});   // the board's blue LED lights for half a second
+// The device answers to rdiospot-<callsign>.local (rdiospot.local when no callsign is set). When that changes, the old host name stops working: follow the new
+// one as soon as it answers. Only for pages opened by a .local name; an IP address keeps working.
+let following = null;
+function followRename(newHost) {
+  if (following === newHost || !location.hostname.endsWith('.local') || location.hostname === newHost) return;
+  following = newHost;
+  const url = 'http://' + newHost + '/', t0 = Date.now();
+  const tick = () => fetch(url, {mode: 'no-cors', cache: 'no-store'}).then(() => location.replace(url)).catch(() => { if (Date.now() - t0 < 60000) setTimeout(tick, 1500); else say('The new name ' + newHost + ' does not resolve here: open it by hand or use the IP address.', false); });
+  setTimeout(tick, 3000);
+}
+connect();
+</script></body></html>

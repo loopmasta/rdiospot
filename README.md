@@ -29,17 +29,7 @@ This repository holds the documentation and the firmware images. Version 0.2.24.
 - **Identify** button: the blue LED lights for half a second (during a transmission it goes off for half a second), to find one board among several.
 - Control interface for other programs: a WebSocket with JSON messages, see [docs/protocol.md](docs/protocol.md).
 
-The page on the hotspot, with example data:
-
-<table>
-  <tr>
-    <td align="center" valign="top">
-      <img src="docs/images/status.png" width="380" alt="Top of the hotspot's web page: logo, version, and the status card, tinted red during a transmission, with the IP address, the link state, the talk group and the talker"><br>Status, while a talk is transmitted<br><br>
-      <img src="docs/images/talkgroups.png" width="380" alt="Talk group section of the page: the talk group, the monitored talk groups with the current one highlighted, and the switch to follow an active one"><br>Talk groups
-    </td>
-    <td align="center" valign="top"><img src="docs/images/equalizer.png" width="380" alt="The equalizer on the hotspot's web page with the IC-705 speaker preset: curve, and frequency, gain and width of three bands"><br>Equalizer with the IC-705 speaker preset</td>
-  </tr>
-</table>
+**[Try the web page of the hotspot](https://loopmasta.github.io/rdiospot/demo/)**: a demo in your browser with a simulated hotspot and example data. Nothing you enter there is sent or stored.
 
 ## What you need
 
