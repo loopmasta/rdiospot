@@ -29,6 +29,8 @@ This repository holds the documentation and the firmware images. Version 0.2.24.
 - **Identify** button: the blue LED lights for half a second (during a transmission it goes off for half a second), to find one board among several.
 - Control interface for other programs: a WebSocket with JSON messages, see [docs/protocol.md](docs/protocol.md).
 
+<p align="center"><img src="docs/images/equalizer.png" width="380" alt="The equalizer on the hotspot's web page with the IC-705 speaker preset: curve, and frequency, gain and width of three bands"><br>The equalizer with the IC-705 speaker preset</p>
+
 ## What you need
 
 - An rdio board with an SA818S / DRA818 module for the band you want (hardware in the [rdio repository](https://github.com/loopmasta/rdio/tree/main/hardware/radio)).
