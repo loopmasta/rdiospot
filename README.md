@@ -8,7 +8,7 @@ FM radio  <-- RF, simplex -->  rdio board (SA818S / DRA818 + ESP32)  <-- Wi-Fi -
 
 **Install:** [loopmasta.github.io/rdiospot](https://loopmasta.github.io/rdiospot/), from the browser over USB (Chrome or Edge on a computer).
 
-This repository holds the documentation and the firmware images. Version 0.2.21.
+This repository holds the documentation and the firmware images. Version 0.2.24.
 
 ## Features
 
@@ -21,7 +21,7 @@ This repository holds the documentation and the firmware images. Version 0.2.21.
 - Nothing waits for a transmission: a new tuning, a Wi-Fi change or a firmware update ends a running transmission instead of waiting for the end of a long talk. After a new tuning the rest of the talk goes out on the new frequency.
 - Short start-up wait: the radio module lets audio through only 0.3 to 1.3 s after it starts to transmit. rdiospot waits for a short part of that (0.1 to 0.3 s), so if someone speaks immediately after keying, the first word can be cut off. It then plays the talk 15 % faster (same pitch, speech pauses at double speed) until it has caught up, so you hear the end on time and can answer.
 - Audio: Opus 8 kHz to the server; a limiter keeps the transmit audio inside the deviation.
-- **Boom filter** (off by default): lowers 400 Hz by 6 dB in the audio from the talk group, for stations that sound boomy.
+- **Equalizer** (off by default): fits the sound to the speaker of your radio. Three bands with adjustable frequency, gain and width, and a live curve on the page; changes apply at once, also while somebody talks, and are stored. With a preset for the internal speaker of the ICOM IC-705, made from a measurement.
 - The reflector key is stored encrypted and never sent back to a client; the same goes for the Wi-Fi password.
 - Optional station info (operator, locator, location, website) for the FM-Funknetz dashboard; the hotspot shows up there as type hotspot.
 - Found on the network as `rdiospot-<callsign>.local` (Bonjour service `_svxhotspot._tcp`). The page also shows the hotspot's IP address, for computers that cannot resolve `.local` names.
@@ -85,9 +85,9 @@ rdiospot runs on the rdio board: an ESP32 DevKit with an SA818S / DRA818 module.
 
 ## Status
 
-**Version 0.2.21 is feature complete, and development is finished.**
+**Version 0.2.24 is feature complete, and development is finished.**
 
-Works on air on 2 m (tested with 0.2.5; 0.2.6 changes the status box on the page; the boom filter of 0.2.7 tested on air; 0.2.8 only changes wording on the page; 0.2.9 and 0.2.10 change the page; 0.2.11 ends a transmission for a new tuning, a Wi-Fi change or an update (the new tuning tested during a transmission on air); 0.2.12 only moves the connection dot on the page; 0.2.13 only adds links on the page; the complete first word of 0.2.14 tested on air with a second board and on FM-Funknetz; the transmit LED of 0.2.15 tested on air; 0.2.16 shortens the wait at the start of a talk, chosen by ear on several busy talk groups; 0.2.17 makes the transmit time limit a setting and fixes the findings of a code review: the time limit and a new tuning during a transmission tested on air, going back to the old version after a failed update not tested; 0.2.18 keeps the end of a talk in one piece after a short network stall: the fix tested on a computer, normal talks checked on air; 0.2.19 drops a browser that has stalled, for example a phone out of Wi-Fi range, instead of waiting for it: tested on the hotspot, receiving during a stall not tested; 0.2.20 refuses pages of other websites and messages that are nested too deeply, both tested on the hotspot; 0.2.21 limits talks in both directions and adds the roger beep, both tested on air, and allows 10 monitored TGs): receive and transmit tested through talk group 9990 (the FM-Funknetz parrot), switching to monitored TGs tested on air. The transmit and receive levels were set by ear and with the receive level log; the deviation has not been measured with an instrument yet. 70 cm has not been tested on air.
+Works on air on 2 m (tested with 0.2.5; 0.2.6 changes the status box on the page; 0.2.7 added a boom filter, replaced in 0.2.24; 0.2.8 only changes wording on the page; 0.2.9 and 0.2.10 change the page; 0.2.11 ends a transmission for a new tuning, a Wi-Fi change or an update (the new tuning tested during a transmission on air); 0.2.12 only moves the connection dot on the page; 0.2.13 only adds links on the page; the complete first word of 0.2.14 tested on air with a second board and on FM-Funknetz; the transmit LED of 0.2.15 tested on air; 0.2.16 shortens the wait at the start of a talk, chosen by ear on several busy talk groups; 0.2.17 makes the transmit time limit a setting and fixes the findings of a code review: the time limit and a new tuning during a transmission tested on air, going back to the old version after a failed update not tested; 0.2.18 keeps the end of a talk in one piece after a short network stall: the fix tested on a computer, normal talks checked on air; 0.2.19 drops a browser that has stalled, for example a phone out of Wi-Fi range, instead of waiting for it: tested on the hotspot, receiving during a stall not tested; 0.2.20 refuses pages of other websites and messages that are nested too deeply, both tested on the hotspot; 0.2.21 limits talks in both directions and adds the roger beep, both tested on air, and allows 10 monitored TGs; 0.2.24 replaces the boom filter with the equalizer, whose IC-705 preset was checked by ear on air. If the boom filter was on, set a band of the equalizer to 400 Hz, -6 dB, Q 1 for the same effect): receive and transmit tested through talk group 9990 (the FM-Funknetz parrot), switching to monitored TGs tested on air. The transmit and receive levels were set by ear and with the receive level log; the deviation has not been measured with an instrument yet. 70 cm has not been tested on air.
 
 ## Documentation
 
