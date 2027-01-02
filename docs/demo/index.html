@@ -40,7 +40,7 @@ button{display:block;width:100%;margin-top:1rem;padding:0 1rem;border:1px solid 
 button:hover{filter:brightness(1.08)} button:active{transform:scale(.98)}
 button.sec{background:transparent;color:var(--acc)} button.dng{background:transparent;color:var(--err);border-color:var(--err)}
 .row{display:flex;gap:.6rem} .row>*{flex:1;min-width:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5rem,1fr));gap:0 .6rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(6rem,1fr));gap:0 .6rem;align-items:end}
 .chk{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:1rem;margin:.9rem 0 0;font-size:.95rem;font-weight:400;color:var(--fg);cursor:pointer}
 .chk input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:2.9rem;height:1.7rem;margin:0;padding:0;border:0;border-radius:1rem;background:var(--line);cursor:pointer;transition:background .2s}
 .chk input::before{content:"";position:absolute;top:.15rem;left:.15rem;width:1.4rem;height:1.4rem;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
@@ -53,6 +53,20 @@ input[type=range]{height:1.8rem;padding:0;border:0;background:none;accent-color:
 .eqt{margin:.8rem 0 0;font-size:.85rem;font-weight:600}
 #eqc{display:block;width:100%;margin:.9rem 0 0;border:1px solid var(--line);border-radius:10px;background:var(--field)}
 #eqc line{stroke:var(--line)} #eqc text{fill:var(--mut);font-size:8px} #eqc path{fill:none;stroke:var(--acc);stroke-width:2} #eqc.off path{stroke:var(--mut);stroke-dasharray:4 3}
+.sub{margin:1.2rem 0 .3rem;padding-top:.8rem;border-top:1px solid var(--line)}
+header button{flex:none;width:auto;height:2.3rem;margin:0 0 0 auto;font-size:.85rem}
+/* One column on a phone. From 47rem two: operation and sound, the network cards below them. From 72rem three. Without #full (the setup) one narrow column. */
+#full:not([hidden]),#net2:not([hidden]){display:contents}
+@media(min-width:47rem){
+body:has(#full:not([hidden])){max-width:88rem;padding-left:1.5rem;padding-right:1.5rem}
+body:has(#full:not([hidden])) #cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1rem;align-items:start}
+body:has(#full:not([hidden])) #net{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 1rem;align-items:start}
+body:has(#full:not([hidden])) #status{display:flex;flex-wrap:wrap;gap:.1rem 2.2rem}
+}
+@media(min-width:72rem){
+body:has(#full:not([hidden])) #cols{grid-template-columns:repeat(3,minmax(0,1fr))}
+body:has(#full:not([hidden])) #net{grid-column:auto;display:block}
+}
 .hint{margin:.4rem 0 0;font-size:.8rem;color:var(--mut)}
 .inl button{flex:none;width:auto;margin:0;min-width:5rem}
 .chips{display:flex;flex-wrap:wrap;gap:.45rem;margin:.15rem 0 .6rem}
@@ -66,12 +80,14 @@ input[type=range]{height:1.8rem;padding:0;border:0;background:none;accent-color:
 #msg{position:fixed;left:50%;bottom:max(1rem,env(safe-area-inset-bottom));z-index:9;width:max-content;max-width:calc(100% - 2rem);padding:.7rem 1rem;border-radius:12px;background:var(--fg);color:var(--bg);font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.25);transform:translate(-50%,calc(100% + 2rem));transition:transform .25s;cursor:pointer}
 #msg.show{transform:translate(-50%,0)} #msg.err{background:var(--err);color:#fff}
 </style></head><body>
-<header><img src="../icon.png" alt=""><div><h1>rdiospot</h1><span id="sub"><span id="fw"></span><a href="https://github.com/loopmasta/rdiospot" target="rdiospot">github.com/loopmasta/rdiospot</a></span></div></header>
+<header><img src="../icon.png" alt=""><div><h1>rdiospot</h1><span id="sub"><span id="fw"></span><a href="https://github.com/loopmasta/rdiospot" target="rdiospot">github.com/loopmasta/rdiospot</a></span></div><button id="ident" class="sec" title="The blue LED of the board lights for half a second">Identify</button></header>
 <div id="demo"><b>Demo</b> with example data, no real hotspot. Try everything: nothing you enter is sent or stored, and a reload starts over. <a href="../">Install rdiospot</a></div>
 <div id="status" class="card">connecting…</div><div id="msg" role="status"></div>
 
 <!-- After joining a network: everything but the band. In access point mode (the setup): only the band and the Wi-Fi. -->
+<div id="cols">
 <div id="full" hidden>
+<div>
 <section class="card"><h2>Talkgroup</h2>
 <label>TG</label><div class="row inl"><input id="tg" type="number" min="0" placeholder="TG number" inputmode="numeric"><button id="tgset">Set</button></div>
 <label>Monitored TGs (up to 10)</label><div id="chips" class="chips"></div>
@@ -85,15 +101,15 @@ input[type=range]{height:1.8rem;padding:0;border:0;background:none;accent-color:
 <div class="grid"><div><label>CTCSS RX (0 = off)</label><input id="crx" type="number" min="0" max="38" inputmode="numeric"></div>
 <div><label>CTCSS TX (0 = off)</label><input id="ctx" type="number" min="0" max="38" inputmode="numeric"></div>
 <div><label>Squelch (0-8)</label><input id="sq" type="number" min="0" max="8" inputmode="numeric"></div></div>
-<label>Bandwidth</label><select id="bw"><option value="25">25 kHz</option><option value="12.5">12.5 kHz</option></select>
-<label>Transmit power</label><select id="pwr"><option value="low">Low (0.5 W)</option><option value="high">High (1 W)</option></select>
+<div class="row"><div><label>Bandwidth</label><select id="bw"><option value="25">25 kHz</option><option value="12.5">12.5 kHz</option></select></div>
+<div><label>Transmit power</label><select id="pwr"><option value="low">Low (0.5 W)</option><option value="high">High (1 W)</option></select></div></div>
 <button id="radioset">Set radio</button>
+<label class="sub">Time-out timer (TOT), both directions (1-10 minutes)</label><div class="row inl"><input id="txlim" type="number" min="1" max="10" step="any" inputmode="decimal"><button id="txlimset">Set</button></div>
 </section>
 
-<section class="card"><h2>Time-out timer (TOT)</h2>
-<label>Longest transmission, in both directions (1-10 minutes)</label><div class="row inl"><input id="txlim" type="number" min="1" max="10" step="any" inputmode="decimal"><button id="txlimset">Set</button></div>
-</section>
+</div>
 
+<div>
 <section class="card"><h2>Audio levels</h2>
 <label class="val"><span>Uplink: level sent to the server (RF in)</span><b id="rxgv"></b></label>
 <input id="rxg" type="range" min="-12" max="12" step="1" value="0">
@@ -109,6 +125,11 @@ input[type=range]{height:1.8rem;padding:0;border:0;background:none;accent-color:
 <p class="hint">Changes apply at once, also while somebody talks. IC-705 speaker: measured with the radio's internal speaker.</p>
 </section>
 
+</div>
+</div>
+
+<div id="net">
+<div id="net2" hidden>
 <section class="card"><h2>Reflector (SvxLink server)</h2>
 <label>Callsign</label><input id="call" autocapitalize="characters" autocorrect="off" spellcheck="false">
 <label>Key</label><input id="key" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
@@ -117,9 +138,9 @@ input[type=range]{height:1.8rem;padding:0;border:0;background:none;accent-color:
 </section>
 
 <section class="card"><h2>Station info (optional, public)</h2>
-<label>Name (sysop)</label><input id="sysop" maxlength="48">
+<div class="row"><div><label>Name (sysop)</label><input id="sysop" maxlength="48"></div>
+<div><label>Location</label><input id="location" maxlength="48"></div></div>
 <label>Locator (Maidenhead, e.g. JO62RM)</label><input id="locator" maxlength="8" autocapitalize="characters">
-<label>Location</label><input id="location" maxlength="48">
 <label>Link (website)</label><input id="website" maxlength="100" placeholder="https://" inputmode="url">
 <button id="stset">Save station info</button>
 </section>
@@ -133,8 +154,10 @@ input[type=range]{height:1.8rem;padding:0;border:0;background:none;accent-color:
 <label>Network</label><input id="ssid" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off">
 <label>Password</label><input id="wpass" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false">
 <label class="chk sm"><input id="wshow" type="checkbox">Show password</label>
-<div class="row"><button id="join">Join</button><button id="forget" class="dng">Forget</button><button id="ident" class="sec">Identify</button></div>
+<div class="row"><button id="join">Join</button><button id="forget" class="dng">Forget</button></div>
 </section>
+</div>
+</div>
 
 <script>
 // The demo: a simulated hotspot in place of the WebSocket. Messages as in protocol.md.
@@ -148,7 +171,7 @@ window.WebSocket = class {
       reflector: {call: 'DB0XYZ', key_set: true}, station: {sysop: 'Max', locator: 'JO62RM', location: 'Berlin', website: ''},
       net: {mode: 'sta', ssid: 'HomeNetwork', password_set: true, ip: '192.168.1.40'}
     };
-    setTimeout(() => { this.onopen(); this.out({t: 'hello', proto: 1, fw: '0.2.24'}); this.push(); this.talk(0); }, 50);
+    setTimeout(() => { this.onopen(); this.out({t: 'hello', proto: 1, fw: '0.2.27'}); this.push(); this.talk(0); }, 50);
   }
   out(m) { this.onmessage({data: JSON.stringify(m)}); }
   push() { this.out({t: 'state', ...this.s}); }
@@ -236,7 +259,7 @@ function callLink(name) {
 function render() {
   const l = state.link || {}, r = state.radio || {}, f = state.reflector || {}, n = state.net || {}, t = state.talker;
   const ap = n.mode === 'ap';
-  $('full').hidden = !n.mode || ap; $('setup').hidden = !ap; $('wifi').hidden = !n.mode;
+  $('full').hidden = $('net2').hidden = !n.mode || ap; $('setup').hidden = !ap; $('wifi').hidden = !n.mode;
   setIfIdle($('band'), r.band ?? 'vhf');
   setIfIdle($('ssid'), n.mode === 'sta' ? n.ssid : '');
   $('wpass').placeholder = n.password_set ? 'Password saved (leave empty to keep it)' : 'Empty = open network';
